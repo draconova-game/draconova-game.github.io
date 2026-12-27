@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><base href="/"><title>Cartes de Draconova</title>
+<meta name="claude:search" content="Une carte de jeu illustrée par personnage, ouverte en grand sur le téléphone à partir de son numéro, celui du QR code sous une figurine. On touche la carte pour voir son dos, on parcourt toutes les cartes et on cherche par nom. Style de jeu de cartes fantastique pour enfants, couleurs chaudes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2);font-weight:300 700;font-stretch:75% 125%}
+@font-face{font-family:Nunito;src:url(fonts/nunito.woff2);font-weight:200 1000}
+*{box-sizing:border-box}
+body{font-family:Nunito,sans-serif;color:#2b2118;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fff}
+.ptitle{position:absolute;top:4mm;left:0;right:0;text-align:center;font:600 2.6mm Fredoka;color:#999}
+.cell{position:absolute;width:66.5mm;height:91.9mm;padding:1.5mm}
+.mk{position:absolute;background:#555}
+.mk.v{width:.15mm;height:9mm}.mk.h{height:.15mm;width:6mm}
+.sheet .card{box-shadow:0 0 0 1.5mm var(--bg)}
+.sheet .card,.sheet .card::before{border-radius:0}
+
+.card{--bg:#fbf3e6;--fr:#8a6a3a;position:relative;width:63.5mm;height:88.9mm;overflow:hidden;background:var(--bg);border-radius:3mm;
+ padding:4mm 4mm 3.6mm;display:flex;flex-direction:column;font-size:2.9mm;line-height:1.22}
+.card::before{content:"";position:absolute;inset:1.6mm;border:.7mm solid var(--fr);border-radius:2.4mm;pointer-events:none;z-index:3}
+.card h3{font:600 4.1mm/1.05 Fredoka;margin:.6mm 0 1mm;letter-spacing:-.05mm}
+.card p{margin:0 0 1mm}
+.card .txt{font-size:3mm;font-weight:600}
+.card .small{font-size:2.45mm;font-weight:600}
+.card .desc{font-style:italic;font-size:2.5mm;color:#5a4a3a;margin-bottom:1mm}
+.tag{font:600 2.3mm Fredoka;text-transform:uppercase;letter-spacing:.25mm;color:var(--fr);margin-top:1.4mm}
+.art{position:relative;height:38mm;flex:none;border-radius:2.5mm;overflow:hidden;border:.4mm solid #0004}
+.art.short{height:31mm}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.art.emo{display:flex;align-items:center;justify-content:center;flex-direction:column}
+.art.emo>span:first-child{font-size:17mm;line-height:1;font-family:"Noto Color Emoji"}
+.avenir{position:absolute;bottom:.8mm;right:1.2mm;font:500 1.8mm Fredoka;color:#0007}
+.when{margin-top:auto;font:600 2.3mm Fredoka;background:var(--fr);color:#fff;border-radius:1.4mm;padding:.7mm 1.6mm;text-align:center}
+.when.soft{background:#0000;color:var(--fr);border:.3mm solid var(--fr)}
+.corner{position:absolute;z-index:4;font:700 7mm/1 Fredoka;color:#fff;-webkit-text-stroke:.35mm var(--d,#5a3a10);paint-order:stroke}
+.corner.tl{top:3mm;left:3.4mm}.corner.br{bottom:3mm;right:3.4mm;transform:rotate(180deg)}
+.corner.sup{background:#fff;color:#3a2a10;-webkit-text-stroke:0;border:.6mm solid var(--fr);border-radius:50%;width:9mm;height:9mm;display:flex;align-items:center;justify-content:center;font-size:5mm}
+.star{position:absolute;z-index:4;font:700 5mm/1 Fredoka;color:#f5c542;-webkit-text-stroke:.3mm #5a3a8a;paint-order:stroke}
+.star.tl{top:3.4mm;left:3.8mm}.star.br{bottom:3.4mm;right:3.8mm}
+.ic{width:4.6mm;height:4.6mm;flex:none}
+.ws{width:3.4mm;height:3.4mm;vertical-align:-.6mm}
+
+/* Cristal */
+.cristal{--bg:var(--c);--fr:#fff;color:#fff;justify-content:flex-end;align-items:center}
+.cristal .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;mix-blend-mode:multiply}
+.cristal::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff5 0,#0000 45%),linear-gradient(#0000 55%,var(--d) 100%)}
+.cristal .corner{font-size:9mm}
+.gem{position:absolute;z-index:2;top:22mm;left:50%;transform:translateX(-50%);width:34mm;height:34mm}
+.gem svg{width:100%;height:100%;filter:drop-shadow(0 .8mm 1mm #0006)}
+.gem b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 13mm Fredoka;padding-bottom:5mm;color:#fff;-webkit-text-stroke:.5mm var(--d);paint-order:stroke}
+.cname{position:relative;z-index:2;font:600 4.4mm Fredoka;text-shadow:0 .3mm .6mm #0008}
+.cname .ws{width:4.4mm;height:4.4mm}
+.csub{position:relative;z-index:2;font:600 2.6mm Fredoka;opacity:.9;margin-bottom:5mm}
+
+/* Soutiens / Spéciales */
+.soutien{--bg:#fff4dc;--fr:#b8862a}
+.soutien.renfort{--bg:#ffeccc;--fr:#c0632a}
+.soutien.double{--bg:#f3eaff;--fr:#7a4fb0}
+.rainbow{margin-top:auto;height:2.2mm;border-radius:1mm;background:linear-gradient(90deg,#d9893a 0 20%,#4f9a45 20% 40%,#3f86c4 40% 60%,#d0452c 60% 80%,#8a5fb0 80%)}
+.speciale{--bg:#f6eeff;--fr:#6a3fa0}
+
+/* Sorcier */
+.assaut{--bg:var(--c);--fr:#fff;color:#fff;align-items:center}
+.assaut .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.assaut::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--d) 0,#0000 30%,#0000 45%,var(--d) 75%);opacity:.92}
+.assaut>*:not(.bgimg){position:relative;z-index:2}
+.atop{font:600 2.6mm Fredoka;text-transform:uppercase;letter-spacing:.3mm;display:flex;gap:1mm;align-items:center;margin-top:.6mm}
+.aname{font:700 5mm/1.05 Fredoka;text-align:center;margin-top:1mm;text-shadow:0 .3mm 1mm #000a}
+.atal{margin-top:auto;display:flex;flex-direction:column;align-items:center;font:600 2.8mm Fredoka}
+.bigic{width:13mm;height:13mm;background:#fff;border-radius:50%;padding:1.6mm;border:.6mm solid var(--d);box-shadow:0 .5mm 1.5mm #0008}
+.force{display:flex;gap:2mm;margin:1.4mm 0 1mm}
+.force div{background:#fff;color:var(--d);border-radius:2mm;padding:.6mm 2.4mm;text-align:center;min-width:20mm}
+.force small{display:block;font:600 2.1mm Fredoka}
+.force b{font:700 8mm/1 Fredoka}
+.afoot{font:500 2mm Fredoka;opacity:.85}
+.sortilege{--bg:#2e2240;--fr:#c9a6ff;color:#fff}
+.sortilege .art{height:30mm}
+.sortilege .tag{color:#c9a6ff}
+.semo{position:absolute;z-index:4;top:26mm;right:5mm;width:13mm;height:13mm;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:8mm;font-family:"Noto Color Emoji";border:.6mm solid #c9a6ff}
+.faute{margin-top:auto;font:600 2.4mm Fredoka;background:#c9a6ff;color:#2e2240;border-radius:1.4mm;padding:.7mm 1.4mm;text-align:center}
+
+/* Lieux */
+.lieu{--bg:#f4e6c8;--fr:#8a6a3a}
+.pathdeco{margin-top:auto;text-align:right;font:700 3.4mm Fredoka;color:#8a6a3a}
+
+/* Héros */
+.creature{--bg:#fbf3e6;--fr:var(--r);padding:0}
+.creature .vis{position:absolute;left:4mm;top:4mm;width:55.5mm;height:51mm;display:flex;flex-direction:column}
+.creature .art{height:33mm}
+.creature .lvl{position:absolute;top:1mm;left:1mm;z-index:2;background:var(--r);color:#fff;font:600 2.3mm Fredoka;border-radius:1.2mm;padding:.4mm 1.4mm}
+.creature .dots{position:absolute;top:1.3mm;right:1mm;z-index:2;display:flex;gap:.5mm;background:#0006;border-radius:1.2mm;padding:.6mm .8mm}
+.dots i{width:1.6mm;height:1.6mm;border-radius:50%;background:#fff3;display:block}
+.dots i.on{background:#ffd54a}
+.creature h3{margin:1mm 0 .4mm;font-size:4.4mm}
+.creature .desc{margin:0;font-size:2.4mm}
+.creature .pw{margin:0;font:600 2.35mm/1.15 Nunito;background:#fff;border:.3mm solid var(--r);border-radius:1.2mm;padding:.4mm 1mm}
+.creature .cmeta{margin-top:auto;font:500 2.05mm Fredoka;color:#6a5a4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot{position:absolute;width:26.5mm;height:6.3mm;border-radius:1.2mm;display:flex;align-items:center;gap:.8mm;padding-left:.8mm}
+.slot.on{background:#fff;border:.35mm solid var(--r)}
+.slot.off{background:#0000000d;border:.25mm dashed #0002}
+.slot.off .ic{opacity:.22}
+.slot span{font:600 2.35mm/1 Fredoka;font-stretch:80%;white-space:nowrap;max-width:13mm}
+.slot.off span{color:#0003}
+.slot b{color:#b0301e}
+.slot.on::after{content:"";position:absolute;right:0;top:0;bottom:0;width:8mm;border-left:.25mm dotted #0002}
+.egg{width:20mm;height:24mm}
+.onegg{position:absolute;font-size:9mm;font-family:"Noto Color Emoji";top:12.5mm}
+.peuple{--bg:#eaf2ff;--fr:#3a6aa0}
+.peuple .pow{background:#fff;border-radius:1.4mm;padding:1mm 1.4mm;border:.3mm solid #3a6aa0}
+.guilde{--bg:#fff0d6;--fr:#a8701e}
+.don{--bg:#e8f4de;--fr:#4a7a3a}
+
+/* Voyage */
+.mission{--bg:#fbf3e2;--fr:#d9893a;padding-top:3.4mm}
+.mtop{display:flex;justify-content:space-between;font:600 2.4mm Fredoka;color:#8a4a14;margin-top:1mm}
+.mission h3{font-size:3.7mm;margin:.6mm 0 .8mm}
+.sus{font:600 2.3mm Fredoka;color:#6a3fa0;margin-bottom:.6mm}
+.mstats{display:flex;gap:1mm;margin-top:auto}
+.mstats div{flex:1;background:#fff;border:.3mm solid #d9893a;border-radius:1.2mm;text-align:center;font:500 2mm Fredoka;padding:.4mm 0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mstats b{font:700 4mm/1 Fredoka;color:#8a4a14}
+.mstats .egg{width:4mm;height:4.6mm}
+.madv{font:500 2mm Fredoka;text-align:center;color:#8a4a14;margin-top:.6mm}
+.mback{--bg:#fdf6e8;--fr:#8a4a14}
+.mback h4{font:600 3.2mm Fredoka;margin:1.6mm 0 .6mm;color:#8a4a14}
+.mback ol{margin:0;padding-left:4mm;font-size:2.45mm;font-weight:600}
+.mback li{margin-bottom:.6mm}
+.ans{font-size:2.6mm;background:#fff;border-radius:1.2mm;padding:.6mm 1.2mm;transform:rotate(180deg);text-align:center;margin-top:1mm}
+.mfoot{margin-top:auto;font:600 2.3mm Fredoka;color:#8a4a14;text-align:center}
+.portail{--bg:#f6e4c6;--fr:#8a4a14}
+.adversaire{--bg:#e9dccb;--fr:#5a3a2a}
+.aide{--bg:#fff8e8;--fr:#3a6a8a}
+.aidegrid{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm;margin:1mm 0 2mm}
+.aidegrid div{display:flex;align-items:center;gap:1.2mm;background:#fff;border-radius:1.2mm;padding:.8mm;font:600 3mm Fredoka;border:.3mm solid #3a6a8a55}
+.aidegrid .ic{width:7mm;height:7mm}
+.step{display:flex;gap:1.4mm;align-items:flex-start;font-size:2.7mm;font-weight:600;margin-bottom:1.6mm}
+.step b{flex:none;width:5mm;height:5mm;border-radius:50%;background:#3a6a8a;color:#fff;display:flex;align-items:center;justify-content:center;font:700 3mm Fredoka}
+.step span{font-family:"Noto Color Emoji";font-size:4.4mm;line-height:1}
+
+/* Dos */
+.back{padding:3mm}
+.back::before{display:none}
+.bframe{flex:1;border-radius:2.5mm;border:.8mm solid #fff8;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:#ffffff14}
+.bsym{font:700 22mm/1 Fredoka;opacity:.9;text-shadow:0 .5mm 2mm #0006}
+.btitle{font:700 7mm Fredoka;letter-spacing:.4mm;margin-top:3mm;text-shadow:0 .4mm 1.2mm #0007}
+.bsub{font:600 3.2mm Fredoka;opacity:.9;margin-top:1mm;text-align:center}
+.bk-pioche{--bg:#2f6aa8;background:#2f6aa8}
+.bk-pioche .bsym{color:#ffd54a}
+.bk-sorcier{--bg:#2a1d3d;background:#2a1d3d}
+.bk-sorcier .bsym{color:#c9a6ff}
+.bk-lieu{--bg:#b8935a;background:#b8935a}
+.bk-heros{--bg:#3c7a3a;background:#3c7a3a}
+.bk-heros .bsym{color:#ffd54a}
+.bk-voyage{--bg:#a8642a;background:#a8642a}
+
+.borig{font:600 3.3mm Fredoka;letter-spacing:.2mm;margin:.3mm 0 3mm}
+.csub .ms{width:3.6mm;height:3.6mm;vertical-align:-.8mm}
+/* Carte simple (8 à 11 ans), d'après cartes/essais/modele-carte-legendaire.html. --u = 1 mm de la carte. */
+.cs{--u:1mm;position:relative;box-sizing:border-box;width:calc(var(--u)*63.5);height:calc(var(--u)*88.9);padding:calc(var(--u)*2);border-radius:calc(var(--u)*3);background:linear-gradient(135deg,#f6d466,#b5791a 45%,#f3cf5e 60%,#a86c12);color:#2f2012;font-family:Fredoka,'Baloo 2',sans-serif;font-weight:500;line-height:1;text-align:center;overflow:hidden}
+.cs.dragon{background:linear-gradient(135deg,#f0703a,#8c1d12 45%,#f58a3f 60%,#7a160d)}
+.cs *{box-sizing:border-box;margin:0}
+.cs-in{height:100%;background:#fbf1df;border-radius:calc(var(--u)*2);overflow:hidden;display:flex;flex-direction:column}
+.cs-art{position:relative;height:calc(var(--u)*43.8);flex:none;overflow:hidden;background:radial-gradient(circle at 50% 45%,#fff3d6 0,#f3cf95 60%,#d9954a 100%)}
+.cs-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cs-art img.fondu{mix-blend-mode:multiply;filter:brightness(1.28) contrast(1.06)}
+.cs-rang{position:absolute;top:calc(var(--u)*1.8);left:calc(var(--u)*1.8);background:#f5c93d;color:#4a2c05;font-weight:600;font-size:calc(var(--u)*3);border-radius:calc(var(--u)*2);padding:calc(var(--u)*1.1) calc(var(--u)*2);border:calc(var(--u)*.4) solid #fff}
+.cs.dragon .cs-rang{background:#c8301c;color:#fff}
+.cs-nom{background:var(--fond);color:#fff;font-weight:600;font-size:calc(var(--u)*5.6);padding:calc(var(--u)*1.5) calc(var(--u)*1) calc(var(--u)*1.7)}
+.cs-nom small{display:block;font-weight:500;font-size:calc(var(--u)*2.7);margin-top:calc(var(--u)*1.1);color:#ffe2b0}
+.cs-mil{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*.6)}
+.cs-car{font-size:calc(var(--u)*3.6);color:#6a4a2a}
+.cs-pou{font-weight:600;font-size:calc(var(--u)*4.5);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);white-space:nowrap}
+.cs-sym{position:relative;width:calc(var(--u)*8.5);height:calc(var(--u)*8.5);flex:none}
+.cs-sym svg{width:100%;height:100%;display:block}
+.cs-sym i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:calc(var(--u)*5.4);color:#fff}
+.cs-sym.flamme i{padding-top:calc(var(--u)*2.2);font-size:calc(var(--u)*4.6)}
+.cs-st{display:flex;gap:calc(var(--u)*1.3);padding:0 calc(var(--u)*2) calc(var(--u)*2)}
+.cs-st>div{flex:1;border-radius:calc(var(--u)*1.8);color:#fff;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.2);padding:calc(var(--u)*1) 0}
+.cs-st svg{width:calc(var(--u)*5.4);height:calc(var(--u)*5.4)}
+.cs-st span{display:block;font-size:calc(var(--u)*2.1)}.cs-st strong{display:block;font-weight:700;font-size:calc(var(--u)*7)}
+.cs-mg em{display:flex;gap:calc(var(--u)*.6);margin-top:calc(var(--u)*.7);justify-content:center;font-style:normal}.cs-st .cs-mg svg{width:calc(var(--u)*6.3);height:calc(var(--u)*6.3)}
+
+:root{color-scheme:light}
+html{background:#23466b}
+body{margin:0;min-height:100dvh;background:#23466b;color:#fff;font:17px/1.45 Nunito,sans-serif}
+[hidden]{display:none!important}
+:where(.card,.cs){color:#2b2118}
+#vue{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:14px 12px 20px}
+#cadre{position:relative;border:0;padding:0;background:none;cursor:pointer;color:inherit;text-align:left;perspective:1400px;border-radius:18px}
+#tour{position:absolute;inset:0;transition:transform .5s;transform-style:preserve-3d}
+#cadre.dos #tour{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.b{transform:rotateY(180deg)}
+.face>*{transform-origin:0 0;box-shadow:0 2mm 5mm #0006}
+nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+nav a,nav button{font:600 17px Fredoka,sans-serif;min-height:48px;padding:0 18px;border-radius:24px;border:0;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;background:#ffd54a;color:#2f2418}
+nav a{background:#17324e;color:#fff}
+nav #jouer{background:#ffd54a;color:#2f2418}nav #ret{background:#17324e;color:#fff}
+#gagne{font:600 20px/1.25 Fredoka,sans-serif;color:#ffd54a;text-align:center;margin:0}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#liste{max-width:760px;margin:auto;padding:22px 16px 60px}
+h1{font:600 32px/1.1 Fredoka,sans-serif;margin:0 0 14px}
+.st{margin:-8px 0 16px;color:#cfe0f0}
+#liste h2{font:600 21px Fredoka,sans-serif;color:#ffd54a;margin:26px 0 8px}
+#q{width:100%;font:17px Nunito,sans-serif;height:50px;border-radius:25px;border:0;padding:0 20px;background:#fff;color:#2b2118}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.gr a{display:flex;gap:12px;align-items:center;min-height:50px;padding:6px 14px;border-radius:12px;background:#17324e;color:#fff;text-decoration:none;font-weight:600}
+.gr b{flex:none;min-width:32px;font:600 18px Fredoka,sans-serif;color:#ffd54a}
+#msg{font:600 22px/1.3 Fredoka,sans-serif;text-align:center;max-width:320px}
+@media(prefers-reduced-motion:reduce){#tour{transition:none}}
+</style></head><body>
+<main id="vue"><p id="msg">La carte arrive…</p><button id="cadre" type="button" aria-label="Retourner la carte" hidden><div id="tour"><div class="face a"></div><div class="face b"></div></div></button>
+<p id="gagne" role="status" hidden></p>
+<nav id="nav" hidden><a id="jouer" target="_blank" rel="noopener">Jouer</a><button id="ret" type="button">Retourner</button><a id="tout" href="#cartes">Mes cartes</a></nav></main>
+<main id="liste" hidden><h1>Cartes de Draconova</h1><p class="st">Draconova: Origin of Creatures</p><input id="q" type="search" placeholder="Chercher un personnage" aria-label="Chercher un personnage"><div id="res"></div></main>
+<script>{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let C=[],scan=true;
+// Ma collection : les personnages scannés, gardés sur ce téléphone (même clé que le jeu).
+const COLL='aethervolt-collection',lire=()=>{try{const a=JSON.parse(localStorage.getItem(COLL));return Array.isArray(a)?a:[]}catch(e){return[]}};
+const gagner=n=>{const a=lire();if(a.includes(n))return false;a.push(n);try{localStorage.setItem(COLL,JSON.stringify(a))}catch(e){}return true};
+const site=!!document.querySelector('base'), chemin=()=>(location.pathname.match(/^\/(\d+)\/?$/)||[])[1];
+const numero=()=>/^#\d+$/.test(location.hash)?+location.hash.slice(1):location.hash?0:+(chemin()||0);
+// Le téléphone donne la largeur : la carte (63,5 × 88,9 mm) remplit l'écran sans dépasser.
+const taille=()=>{const mm=96/25.4,w=63.5*mm,h=88.9*mm,
+  k=Math.max(.8,Math.min((innerWidth-24)/w,(innerHeight-172)/h,2.4));
+  $('cadre').style.width=w*k+'px';$('cadre').style.height=h*k+'px';
+  document.querySelectorAll('.face>*').forEach(e=>e.style.transform='scale('+k+')')};
+const montrer=()=>{const n=numero(),c=C.find(x=>x.n===n),l=!n,arrive=scan&&(!site||!location.hash);scan=false;
+  $('liste').hidden=!l;$('vue').hidden=l;scrollTo(0,0);
+  if(l){document.title='Cartes de Draconova';chercher();return}
+  $('nav').hidden=false;$('cadre').hidden=$('ret').hidden=!c;$('msg').hidden=!!c;$('cadre').classList.remove('dos');
+  if(!c){$('gagne').hidden=$('jouer').hidden=true;$('msg').textContent='Cette carte n’a pas encore éclos. Reviens bientôt !';return}
+  document.title=c.nom+' · Draconova';
+  // Seule l'arrivée par le QR ajoute le personnage ; feuilleter la liste ne débloque rien.
+  const neuf=c.jeu&&arrive&&gagner(n),a=lire().includes(n);
+  $('gagne').hidden=!neuf;$('gagne').textContent=neuf?c.nom+' rejoint ta collection !':'';
+  $('jouer').hidden=!(c.jeu&&a);$('jouer').href='/jeu/#figurine-'+n;
+  document.querySelector('.face.a').innerHTML=c.f;document.querySelector('.face.b').innerHTML=c.d;taille()};
+const plat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const chercher=()=>{const q=plat($('q').value.trim()),g={};
+  if(!q){const m=lire();g['Ma collection']=C.filter(c=>m.includes(c.n));if(!m.length)delete g['Ma collection']}
+  C.filter(c=>!q||plat(c.nom+' '+c.g).includes(q)||String(c.n)===q).forEach(c=>(g[c.g]??=[]).push(c));
+  $('res').innerHTML=Object.entries(g).map(([t,l])=>'<h2>'+esc(t)+'</h2><div class="gr">'+l.map(c=>'<a href="'+(site?location.pathname:'')+'#'+c.n+'"><b>'+c.n+'</b>'+esc(c.nom)+'</a>').join('')+'</div>').join('')||'<p>Aucune carte ne porte ce nom.</p>'};
+const tourne=()=>$('cadre').classList.toggle('dos');
+$('cadre').onclick=tourne;$('ret').onclick=tourne;$('q').oninput=chercher;
+if(site){const p=location.pathname;$('tout').href=p+'#cartes'}
+addEventListener('hashchange',montrer);addEventListener('resize',taille);
+fetch('cartes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{C=d;montrer()}).catch(()=>{$('msg').textContent='La carte n’a pas pu s’ouvrir. Vérifie la connexion, puis recharge la page.'});
+}</script></body></html>

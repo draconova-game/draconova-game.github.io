@@ -1,0 +1,24 @@
+/* Carte simple (8 à 11 ans), d'après cartes/essais/modele-carte-legendaire.html. --u = 1 mm de la carte. */
+.cs{--u:1mm;position:relative;box-sizing:border-box;width:calc(var(--u)*63.5);height:calc(var(--u)*88.9);padding:calc(var(--u)*2);border-radius:calc(var(--u)*3);background:linear-gradient(135deg,#f6d466,#b5791a 45%,#f3cf5e 60%,#a86c12);color:#2f2012;font-family:Fredoka,'Baloo 2',sans-serif;font-weight:500;line-height:1;text-align:center;overflow:hidden}
+.cs.dragon{background:linear-gradient(135deg,#f0703a,#8c1d12 45%,#f58a3f 60%,#7a160d)}
+.cs *{box-sizing:border-box;margin:0}
+.cs-in{height:100%;background:#fbf1df;border-radius:calc(var(--u)*2);overflow:hidden;display:flex;flex-direction:column}
+.cs-art{position:relative;height:calc(var(--u)*43.8);flex:none;overflow:hidden;background:radial-gradient(circle at 50% 45%,#fff3d6 0,#f3cf95 60%,#d9954a 100%)}
+.cs-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cs-art img.fondu{mix-blend-mode:multiply;filter:brightness(1.28) contrast(1.06)}
+.cs-rang{position:absolute;top:calc(var(--u)*1.8);left:calc(var(--u)*1.8);background:#f5c93d;color:#4a2c05;font-weight:600;font-size:calc(var(--u)*3);border-radius:calc(var(--u)*2);padding:calc(var(--u)*1.1) calc(var(--u)*2);border:calc(var(--u)*.4) solid #fff}
+.cs.dragon .cs-rang{background:#c8301c;color:#fff}
+.cs-nom{background:var(--fond);color:#fff;font-weight:600;font-size:calc(var(--u)*5.6);padding:calc(var(--u)*1.5) calc(var(--u)*1) calc(var(--u)*1.7)}
+.cs-nom small{display:block;font-weight:500;font-size:calc(var(--u)*2.7);margin-top:calc(var(--u)*1.1);color:#ffe2b0}
+.cs-mil{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*.6)}
+.cs-car{font-size:calc(var(--u)*3.6);color:#6a4a2a}
+.cs-pou{font-weight:600;font-size:calc(var(--u)*4.5);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);white-space:nowrap}
+.cs-sym{position:relative;width:calc(var(--u)*8.5);height:calc(var(--u)*8.5);flex:none}
+.cs-sym svg{width:100%;height:100%;display:block}
+.cs-sym i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:calc(var(--u)*5.4);color:#fff}
+.cs-sym.flamme i{padding-top:calc(var(--u)*2.2);font-size:calc(var(--u)*4.6)}
+.cs-st{display:flex;gap:calc(var(--u)*1.3);padding:0 calc(var(--u)*2) calc(var(--u)*2)}
+.cs-st>div{flex:1;border-radius:calc(var(--u)*1.8);color:#fff;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.2);padding:calc(var(--u)*1) 0}
+.cs-st svg{width:calc(var(--u)*5.4);height:calc(var(--u)*5.4)}
+.cs-st span{display:block;font-size:calc(var(--u)*2.1)}.cs-st strong{display:block;font-weight:700;font-size:calc(var(--u)*7)}
+.cs-mg em{display:flex;gap:calc(var(--u)*.6);margin-top:calc(var(--u)*.7);justify-content:center;font-style:normal}.cs-st .cs-mg svg{width:calc(var(--u)*6.3);height:calc(var(--u)*6.3)}

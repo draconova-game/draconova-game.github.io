@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draconova — Année 1</title>
+<meta name="claude:search" content="Prototype jouable d'un jeu de cartes coopératif pour enfants de 7 à 9 ans. L'équipe crée un héros commun (compagnon, peuple, guilde), puis pose des Cristaux de couleur et des Soutiens pour repousser les Assauts d'un sorcier, avant que la Brume n'arrive au bout de sa réglette. Chaque mission réussie fait éclore un œuf plus rare, jusqu'au dragon. Style livre illustré lumineux, en français.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4d9a6,#1e1a2b);--ink:light-dark(#3a2416,#f6ead6);--soft:light-dark(#7a5a3e,#c9b79c);
+--panel:light-dark(#fff8ec,#2b2540);--line:light-dark(#e0b97f,#4a3f63);
+--terra:#b5532f;--sauge:#7fa37a;--ciel:#8fc6e8;--gold:#e8b23a;--mist:light-dark(#9aa6bf,#6d7896);
+--o:#d9893a;--v:#4f9a45;--b:#3f86c4;--r:#d0452c;--p:#8a5fb0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px);color:#fff;text-shadow:0 2px 0 #7a3a1c,0 4px 14px rgba(60,20,0,.35)}
+h2{font-size:clamp(24px,3.6vw,34px)}h3{font-size:20px}
+p{margin:.4em 0}
+button{font:800 16px Nunito,sans-serif;min-height:44px;padding:10px 16px;border-radius:14px;border:0;cursor:pointer;background:var(--terra);color:#fff;box-shadow:0 3px 0 #7a3a1c}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #7a3a1c}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ciel);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.alt{background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+button.gold{background:var(--gold);color:#3a2416;box-shadow:0 3px 0 #9a6b10}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+input{font:700 16px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+.band{padding-block:clamp(18px,3vw,36px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{position:relative;overflow:hidden;min-height:190px;display:flex;align-items:flex-end}
+header svg.sky{position:absolute;inset:0;width:100%;height:100%}
+header .wrap{position:relative;width:100%;padding:0 max(4vw,16px) 16px}
+header p{color:#fff;font-weight:800;text-shadow:0 1px 4px rgba(60,20,0,.6);margin:6px 0 0}
+.panel{background:var(--panel);border-radius:22px;padding:clamp(14px,2.4vw,24px);box-shadow:0 6px 0 var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{justify-content:space-between}
+.muted{color:var(--soft)}
+.msg{font-size:18px;font-weight:800}
+.tag{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:800;font-size:14px;color:#fff}
+.t-exploration{background:#4f8fc0}.t-sauvetage{background:var(--sauge)}.t-mystere{background:#8a5fb0}.t-gardien{background:var(--terra)}
+.tal{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid #e6c48e;border-radius:99px;padding:2px 9px 2px 4px;font-weight:800;font-size:13px;color:#3a2416;margin:3px 3px 0 0}
+.tal svg{width:22px;height:22px}
+.egg{display:block;margin:0 auto}
+.wob{animation:wob .45s}@keyframes wob{25%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
+.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.wob,.pop{animation:none!important}}
+/* créatures */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.cre{position:relative;border-radius:18px;padding:10px;background:linear-gradient(160deg,#fff3dc,#f1cf98);color:#3a2416;border:4px solid var(--rc);box-shadow:0 4px 0 rgba(90,50,20,.3);text-align:left;font-weight:400;min-height:0;display:block;width:100%}
+button.cre{cursor:pointer}button.cre.on{outline:4px solid var(--sauge);outline-offset:2px}
+.cre .lvl{font-weight:800;font-size:12px;color:#fff;background:var(--rc);border-radius:99px;padding:2px 9px;display:inline-block}
+.cre h3{margin:4px 0 0;font-size:20px}
+.cre .an{font-size:13px;color:#6b4a2e}
+.cre .pw{font-size:13px;background:#fff9;border-radius:10px;padding:5px 7px;margin-top:5px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:3px solid var(--line);box-shadow:none;font-weight:700}
+.opt.on{border-color:var(--sauge);background:light-dark(#e3f1df,#2e4a35)}
+.opt b{display:block;font-size:17px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+/* table de jeu */
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.path{display:flex;gap:6px;align-items:stretch;overflow-x:auto;padding:6px 2px 10px}
+.lieu{flex:1 0 74px;min-height:96px;border-radius:14px;padding:6px;font-size:12px;font-weight:800;text-align:center;display:flex;flex-direction:column;justify-content:space-between;align-items:center;background:light-dark(#f6e3bd,#3a3152);border:3px solid transparent;position:relative}
+.lieu.hid{background:repeating-linear-gradient(45deg,#7a4a2a 0 8px,#84522f 8px 16px);color:#f4d9a6}
+.lieu.port{background:#cfe6c8;color:#2e4a2a}.lieu.rep{background:#5a4a6a;color:#fff}
+.lieu.here{border-color:var(--gold)}
+.fig{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e8b23a);border:3px solid #7a3a1c;display:grid;place-items:center;font:800 14px "Baloo 2";color:#3a2416}
+.brume{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.brume i{height:30px;border-radius:99px;background:#fff6;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;color:var(--soft)}
+.brume i.on{background:var(--mist);border-color:var(--mist);color:#fff}
+.brume i:last-child{border-color:var(--terra)}
+.asl{border-radius:20px;padding:14px;color:#fff;background:var(--ac);box-shadow:0 5px 0 #0003;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.asl .f{font:800 54px/1 "Baloo 2";text-align:center;min-width:72px}
+.asl .f s{font-size:24px;opacity:.75;display:block}
+.asl .tal{margin-top:6px}
+.meter{height:16px;border-radius:99px;background:#0002;overflow:hidden;margin-top:8px}
+.meter b{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .3s}
+.hand{border:3px solid transparent;border-radius:18px;padding:10px;background:light-dark(#fbe9c9,#2b2540)}
+.hand.act{border-color:var(--terra);background:light-dark(#ffe2c0,#3a2f55)}
+.hand.done{opacity:.7}
+.hcards{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.k{width:66px;height:92px;border-radius:12px;padding:4px;border:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font:800 11px/1.1 Nunito,sans-serif;color:#fff;box-shadow:0 3px 0 #0003;text-align:center;min-height:0}
+.k .v{font:800 34px/1 "Baloo 2"}
+.k.c{background:var(--kc)}
+.k.s{background:#fff8ec;color:#3a2416;border:3px solid var(--sauge)}
+.k.x{background:linear-gradient(160deg,#ffe28a,#e8b23a);color:#3a2416}
+.k.on{outline:4px solid #fff;box-shadow:0 0 0 7px var(--terra);transform:translateY(-6px)}
+.k.no{opacity:.4}
+.k svg{width:26px;height:26px}
+.tab{display:flex;flex-wrap:wrap;gap:6px;min-height:40px}
+.tab .k{width:52px;height:72px;font-size:9px}.tab .k .v{font-size:24px}
+.hero{display:flex;flex-wrap:wrap;gap:8px}
+.hero .pc{flex:1 1 150px;border-radius:14px;padding:8px 10px;background:var(--bg);font-size:14px}
+.hero .pc b{display:block;font-size:15px}
+.modal{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:9}
+.modal .panel{max-width:520px;width:100%}
+.modal{overflow-y:auto}.modal .panel{margin:auto}.modal .cre .pic{aspect-ratio:1}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.how h3{color:var(--terra)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps div{flex:1 1 90px;text-align:center;font-size:13px;font-weight:800}
+.steps svg{width:100%;max-width:60px;height:auto}
+.steps .lock{opacity:.35}
+footer{padding:20px max(4vw,16px) 40px;color:var(--soft);font-size:14px}
+header{min-height:clamp(220px,32vw,340px)}
+header img.sky{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%}
+header::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#2a140899)}
+header .wrap{z-index:1}
+.cre .pic{display:block;width:calc(100% + 20px);margin:-10px -10px 8px;aspect-ratio:4/5;object-fit:cover;object-position:center 30%;border-radius:14px 14px 0 0}
+.opt .gpic{float:left;width:56px;height:76px;object-fit:cover;object-position:center 25%;border-radius:8px;margin:0 10px 4px 0}
+.opt::after{content:'';display:block;clear:both}
+.shot{width:100%;border-radius:16px;display:block;box-shadow:0 4px 0 var(--line)}
+.asl{background-size:cover;background-position:center}
+.asl .f,.asl b{text-shadow:0 2px 6px #0008}
+.colle{position:sticky;bottom:8px;z-index:5;margin-top:12px;border:3px solid #b5502f}.colle h3{font-size:19px}.colle p.muted{display:none}
+@media(max-width:700px){.hand.act{order:-1}.cards:has([data-a=tap]){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+<link rel="stylesheet" href="carte-simple.css"><script src="cartes-simples.js"></script></head>
+<body>
+<header>
+<img class="sky" src="img/paysage-terre.webp" alt="">
+<svg class="sky" style="display:none" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc0ea"/><stop offset="1" stop-color="#f7d79c"/></linearGradient>
+<linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5a76a"/><stop offset="1" stop-color="#cf8a50"/></linearGradient>
+<linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9703c"/><stop offset="1" stop-color="#a9552c"/></linearGradient>
+</defs>
+<rect width="1200" height="260" fill="url(#sk)"/>
+<circle cx="1040" cy="60" r="34" fill="#fff4c9"/>
+<path d="M0 170 Q120 150 200 160 L260 120 L380 122 L420 160 Q600 150 700 165 L760 130 L900 132 L940 168 Q1080 150 1200 160 V260 H0Z" fill="#f0c38e" opacity=".8"/>
+<g transform="translate(520 60)">
+<path d="M10 120 Q20 60 90 52 Q160 46 190 110 Z" fill="#9c6b45"/>
+<path d="M30 70 L70 10 L95 40 L120 0 L165 70 Q100 50 30 70Z" fill="#7fa37a"/>
+<path d="M70 10 L82 26 L95 40 L60 30Z" fill="#fff" opacity=".7"/>
+<path d="M120 0 L135 22 L110 22Z" fill="#fff" opacity=".8"/>
+<path d="M188 100 Q230 80 250 96 Q262 110 244 118 Q220 122 190 116Z" fill="#a37a52"/>
+<circle cx="238" cy="98" r="3.5" fill="#3a2416"/>
+<path d="M30 116 l-6 22 h18 l4-18 M150 116 l4 22 h18 l-4-20" fill="#8a5c3a"/>
+<path d="M40 82 Q100 70 170 86" stroke="#c8915e" stroke-width="5" fill="none"/>
+</g>
+<path d="M0 200 L90 196 L110 150 L240 148 L262 198 Q420 190 520 205 L560 170 L700 172 L730 210 Q900 196 980 204 L1010 160 L1140 158 L1170 206 L1200 206 V260 H0Z" fill="url(#m1)"/>
+<path d="M110 150 L240 148 L246 162 L116 164Z M560 170 L700 172 L704 182 L563 182Z M1010 160 L1140 158 L1146 172 L1014 172Z" fill="#f3c38d"/>
+<path d="M0 232 Q200 214 380 232 Q600 250 820 228 Q1000 214 1200 236 V260 H0Z" fill="url(#m2)"/>
+</svg>
+<div class="wrap">
+<h1>Draconova · Année 1</h1>
+<p>Le Monde de la Pierre · un héros pour toute l'équipe contre Morne-Caillou</p>
+</div>
+</header>
+
+<main class="band"><div class="wrap" id="game"></div></main>
+
+<section class="band" style="background:light-dark(#f8e6c2,#26213a)">
+<div class="wrap">
+<h2 style="margin-bottom:14px">Une manche en quatre temps</h2>
+<div class="how">
+<div><h3>1. L'adversaire attaque</h3><p>Le Conteur retourne un Assaut : une couleur, une force et un pictogramme de Talent. Si le compagnon du héros a ce Talent, la force baisse (−3 pour un commun, −2 sinon). Parfois, un Sortilège sort d'abord : il limite la parole pendant la manche, et chaque faute fait avancer la Brume.</p></div>
+<div><h3>2. Les enfants répondent</h3><p>À tour de rôle, chacun pose des Cristaux de la couleur de l'assaut, des Soutiens (toutes couleurs) et des Spéciales, ou dit « je passe ». On peut se donner des cartes à tout moment.</p></div>
+<div><h3>3. On compte</h3><p>Total au moins égal à la force : la figurine avance d'un Lieu et on fait ce qu'il dit. Sinon, la Brume avance d'une case. Brume en case 6 : l'adversaire s'échappe, on rejouera.</p></div>
+<div><h3>4. On repioche</h3><p>Les cartes posées partent à la défausse, chacun repioche jusqu'à 5, et le voisin de gauche devient Meneur. Entrer dans le repaire apaise le sorcier et fait éclore un œuf plus rare.</p></div>
+</div>
+<p class="muted" style="margin-top:16px">Prototype du Monde de la Pierre, missions 1 à 7 contre Morne-Caillou, d'après le livret de règles. Les forces des assauts sont une première estimation.</p>
+</div>
+</section>
+<footer><div class="wrap row sp"><span>Partie gardée dans ce navigateur.</span><button class="alt sm" data-a="reset">Recommencer la campagne</button></div></footer>
+<script src="sceau.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const G=$('#game');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const TAL={
+vol:{n:'Voler',s:'<path d="M3 15c4-1 7-4 9-10 1 4 0 7-2 9 3 0 6-1 10-4-2 5-6 8-11 8-2 0-4-1-6-3z" fill="#4f8fc0"/>'},
+nag:{n:'Nager',s:'<path d="M2 11c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" stroke="#2f7fb8" stroke-width="2.6" fill="none" stroke-linecap="round"/>'},
+gri:{n:'Grimper',s:'<path d="M6 4c4 4 4 10 1 16M12 3c4 5 4 11 1 17M18 4c3 4 3 10 0 16" stroke="#8a5c3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'},
+gal:{n:'Galoper',s:'<path d="M6 4v8a6 6 0 0 0 12 0V4" stroke="#7a6a5a" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="6" cy="9" r="1" fill="#fff"/><circle cx="18" cy="9" r="1" fill="#fff"/>'},
+pou:{n:'Pousser',s:'<path d="M5 11h14v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM5 11a2 2 0 0 1 4 0M9 11V9a2 2 0 0 1 4 0v2M13 11V9a2 2 0 0 1 4 0v2" fill="#e0a24f" stroke="#8a4a1e" stroke-width="1.6"/>'},
+fla:{n:'Flairer',s:'<path d="M12 6c5 0 8 3 8 7s-4 6-8 6-8-2-8-6 3-7 8-7z" fill="#4a3226"/><ellipse cx="9" cy="13" rx="1.6" ry="2.2" fill="#f4d9a6"/><ellipse cx="15" cy="13" rx="1.6" ry="2.2" fill="#f4d9a6"/>'},
+fon:{n:'Se fondre',s:'<path d="M3 10c4 5 14 5 18 0M6 13l-2 3M12 15v3M18 13l2 3" stroke="#6b7a5a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'},
+apa:{n:'Apaiser',s:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" fill="#e0607a"/>'}
+};
+const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${TAL[k].s}</svg>`;
+const talChip=k=>`<span class="tal">${ic(k)}${TAL[k].n}</span>`;
+
+
+/* ---------- Couleurs (une par monde) ---------- */
+const COL={o:{n:'ocre',m:'Pierre',c:'#d9893a'},v:{n:'vert',m:'Jungle',c:'#4f9a45'},b:{n:'bleu',m:'Glace',c:'#3f86c4'},r:{n:'rouge',m:'Lave',c:'#d0452c'},p:{n:'violet',m:'Ténèbres',c:'#8a5fb0'}};
+const CK=Object.keys(COL);
+const CRV={o:[3,3,3,3,3,3,4,4,4,4,4,4],v:[1,1,1,2,2,2,3,3,3,4,4,4],b:[2,2,2,2,3,3,3,3,5,5,5,5],r:[1,1,1,1,1,1,6,6,6,6,6,6],p:[1,1,1,2,2,2,5,5,5,7,7,7]};
+const SUP=[[1,'Lucioles'],[1,'Chat de l\'Académie'],[1,'Hérisson'],[1,'Pigeon voyageur'],[1,'Écureuil porte-noisettes'],[2,'Chèvre des toits'],[2,'Âne têtu'],[2,'Hibou messager'],[2,'Castor bâtisseur'],[2,'Chien de garde'],[2,'Tortue des ports'],[3,'Cheval de la Ville d\'Acier'],[3,'Ours des forges'],[3,'Drake de trait'],[3,'Grand Aigle'],[3,'Dragon de garde']];
+const REN=['Lina Corail et Pincegel','Patapouf, le poney d\'Ohlala','Tonnerre, l\'éléphant de Gorr','Une nuée de Lumifées'];
+const SPE={
+ohlala:{n:'Sort raté d\'Ohlala',d:'Tout le monde passe sa main à son voisin de gauche.'},
+doyenne:{n:'La Doyenne Isaure',d:'L\'assaut perd 3.'},
+gorr:{n:'Maître Gorr',d:'Entraînement : chaque enfant pioche 1 carte, puis en donne 1 à son voisin de gauche.'},
+rouage:{n:'Le Rouage inventeur',d:'Changez la couleur de l\'assaut.'},
+lumifee:{n:'La Lumifée guérisseuse',d:'La Brume recule d\'une case.'},
+osrieur:{n:'La blague de l\'Os-Rieur',d:'Si la manche est perdue, la Brume n\'avance pas (et tout le monde rit).'},
+aurorin:{n:'L\'Aurorin devin',d:'Regardez les 3 prochains assauts et rangez-les.'},
+ecumiere:{n:'L\'Écumière',d:'Reprenez 2 cartes de la défausse.'},
+heraut:{n:'Contre-chant du Héraut',d:'À tout moment : le Sortilège en cours est brisé, tout le monde peut reparler.'},
+conseil:{n:'Le Grand Conseil',d:'Toutes les mains au milieu, puis on redistribue.'},
+automate:{n:'L\'Automate d\'Acier',d:'Vaut 5, dans n\'importe quelle couleur.',v:5},
+hurlenord:{n:'Le cri du Hurlenord',d:'Les enfants qui ont passé peuvent rejouer.'},
+oeuf:{n:'L\'œuf qui brille',d:'Si la manche est gagnée, la figurine avance de 2 Lieux.'}
+};
+const ASS={
+o:[['Mur de roche',7,11,'gri'],['Sables mouvants',8,13,'gal'],['Chute de pierres',9,14,'pou'],['Grotte perdue',10,15,'fla'],['Faille profonde',11,16,'vol'],['Golem en colère',12,18,'apa']],
+v:[['Lianes serrées',7,11,'pou'],['Brouillard vert',8,13,'fla'],['Fleuve en crue',9,14,'nag'],['Plante gloutonne',10,15,'apa'],['Canopée trop haute',11,16,'gri'],['Piège de ronces',12,18,'fon']],
+b:[['Falaise de givre',7,11,'gri'],['Pont de glace fendu',8,13,'vol'],['Tempête blanche',9,14,'fla'],['Eau gelée',10,15,'nag'],['Loups affolés',11,16,'apa'],['Avalanche',12,18,'gal']],
+r:[['Forge folle',7,11,'apa'],['Pluie de braises',8,13,'fon'],['Rocher brûlant',9,14,'pou'],['Rivière de lave',10,15,'vol'],['Geyser',11,16,'nag'],['Volcan qui gronde',12,18,'gal']],
+p:[['Cristaux chantants',7,11,'pou'],['Ombres qui bougent',8,13,'fon'],['Tunnel sans fin',9,14,'fla'],['Labyrinthe',10,15,'gri'],['Cauchemar',11,16,'apa'],['Gouffre noir',12,18,'vol']]
+};
+const ALLASS=CK.flatMap(c=>ASS[c].map((_,i)=>c+i));
+const SORT=[['Silence total','Personne ne parle, ne fait de geste ni ne montre ses cartes.'],['Silence total','Personne ne parle, ne fait de geste ni ne montre ses cartes.'],['Un seul mot','Chaque enfant n\'a droit qu\'à un seul mot pour toute la manche.'],['Un seul mot','Chaque enfant n\'a droit qu\'à un seul mot pour toute la manche.'],['Pas de chiffres','On peut parler, mais sans dire un seul nombre.'],['Pas de chiffres','On peut parler, mais sans dire un seul nombre.'],['Langue de grenouille','On ne parle qu\'en bruits d\'animaux.'],['Oui ou non','On ne peut répondre que oui ou non aux questions du Meneur.'],['Mime','Pas un mot, mais les gestes sont permis.'],['Cartes cachées','On parle, mais personne ne montre ses cartes.'],['Mains liées','Interdit de se donner ou d\'échanger des cartes.'],['Le Meneur parle seul','Seul le Meneur a le droit de parler.']];
+const ADV=[...ALLASS,...SORT.map((_,i)=>'S'+i)];
+const adName=x=>x[0]=='S'?{n:'Sortilège : '+SORT[+x.slice(1)][0],c:'#5a4a6a'}:{n:ASS[x[0]][+x.slice(1)][0],c:COL[x[0]].c};
+const hideCards=()=>['S0','S1','S9'].includes(S.g.sort);
+const tied=()=>S.g.sort=='S10';
+const LIEU={
+trouv:{n:'Trouvaille',d:'Chaque enfant pioche 1 carte.',k:6},
+source:{n:'Source de cristaux',d:'Chaque enfant pioche 1 carte.',k:5},
+clair:{n:'Clairière',d:'La Brume recule d\'une case.',k:4},
+racc:{n:'Raccourci',d:'La figurine avance encore d\'un Lieu.',k:2},
+pont:{n:'Pont branlant',d:'Le prochain assaut a 2 de force en plus.',k:2},
+feu:{n:'Feu de camp',d:'Tout le monde refait sa main : 5 cartes neuves.',k:1}
+};
+
+/* ---------- Rareté et créatures de la Pierre ---------- */
+const LV=['','Commun','Peu commun','Rare','Très rare','Épique','Légendaire','Dragon'];
+const LC=['','#b08a5e','#8fae5b','#8d9db0','#d4a22a','#5fb3c9','#9b6fd0','#d9503a'];
+const C=[
+{id:'fouissard',n:'Fouissard',a:'Taupe aux griffes de quartz',l:1,t:['pou']},
+{id:'dardegres',n:'Dardegrès',a:'Scorpion au dard de cristal',l:1,t:['fla']},
+{id:'moussroche',n:'Mousse-Roche',a:'Caméléon qui prend la couleur des rochers',l:1,t:['fon']},
+{id:'pincegres',n:'Pincegrès',a:'Crabe des canyons',l:1,t:['nag']},
+{id:'grimparoc',n:'Grimparoc',a:'Singe des falaises',l:1,t:['gri']},
+{id:'corneroc',n:'Corneroc',a:'Bélier aux cornes de grès',l:2,t:['pou'],img:'faune-chevre-de-pierre'},
+{id:'grognard',n:'Grognard',a:'Sanglier aux défenses de silex',l:2,t:['fla']},
+{id:'racinard',n:'Racinard',a:'Serpent des racines qui berce en se balançant',l:2,t:['apa']},
+{id:'serrefalaise',n:'Serre-Falaise',a:'Aigle des canyons',l:2,t:['vol']},
+{id:'ocreloup',n:'Ocreloup',a:'Loup au pelage de granit',l:3,t:['fla','gal']},
+{id:'bastionne',n:'Bastionne',a:'Tortue au dos en rempart',l:3,t:['nag','apa']},
+{id:'muflroc',n:'Mufle-Roc',a:'Taureau au front de granit',l:3,t:['gal','pou']},
+{id:'cuirasson',n:'Cuirasson',a:'Rhinocéros bardé de plaques de roche',l:4,t:['pou','gal']},
+{id:'grondours',n:'Grondours',a:'Ours géant des cavernes',l:4,t:['gri','nag']},
+{id:'guettepierre',n:'Guettepierre',a:'Gargouille ailée des falaises',l:4,t:['vol','fon']},
+{id:'oeilsilex',n:'Œil-de-Silex',a:'Basilic dont le regard ralentit tout',l:5,t:['fon','gri','apa']},
+{id:'titanrac',n:'Titanrac',a:'Golem de rochers empilés',l:5,t:['pou','gri','nag']},
+{id:'brisemont',n:'Brisemont',a:'Guerrier cuirassé de pierre aux deux marteaux',l:6,t:['pou','gal','gri'],p:'Deux marteaux : une fois par partie, l\'assaut perd 5.'},
+{id:'ambrecoeur',n:'Ambrecœur',a:'Géant gardien au cœur d\'ambre',l:6,t:['apa','pou','fla'],img:'monstre-troll-de-roche',p:'Cœur d\'ambre : une fois par partie, la Brume recule de 2.'},
+{id:'ambrecaille',n:'Ambrécaille',a:'Le Dragon des canyons',l:7,t:['vol','pou','gri','apa'],img:'dragon-terre',p:'Une fois par partie, un assaut ocre est gagné d\'office.'},
+/* Figurines seulement (fig:1) : on les gagne en scannant le QR sous le socle, jamais dans un œuf de mission. */
+{id:'tortuemontagne',fig:1,n:'La Tortue-Montagne',a:'Gardienne du monde de la Pierre',l:6,t:['nag','pou','apa'],img:'f-tortue-montagne',p:'Carapace : une fois par partie, la Brume ne bouge pas pendant une manche.'},
+{id:'pyrrheon',fig:1,n:'Pyrrhéon',a:'Le Dragon des volcans',l:7,t:['vol','gal','pou','fla'],img:'f-pyrrheon',p:'Souffle de lave : une fois par partie, un assaut rouge est gagné d\'office.'}
+];
+/* Numéro définitif du QR (cartes/liens/numeros.json) -> créature. Ne jamais réordonner, ajouter à la fin. */
+const FIGURINES=[,'tortuemontagne','pyrrheon','fouissard','dardegres','moussroche','pincegres','grimparoc','corneroc','grognard','racinard','serrefalaise','ocreloup','bastionne','muflroc','cuirasson','grondours','guettepierre','oeilsilex','titanrac','brisemont','ambrecoeur','ambrecaille'];
+const CR=Object.fromEntries(C.map(c=>[c.id,c]));
+const red=c=>c.l==1?3:2;
+
+/* ---------- Peuples, guildes, dons ---------- */
+const PEU=[
+{id:'taillemonts',n:'Les Taillemonts',m:'Pierre',d:'Les Cristaux ocre valent 1 de plus.'},
+{id:'creusenains',n:'Les Creusenains',m:'Pierre',d:'Au début de chaque manche, le Meneur pioche 1 carte.'},
+{id:'galopins',n:'Les Galopins',m:'Pierre',d:'La figurine commence sur le premier Lieu.'},
+{id:'humains',n:'Les Humains',m:'Ville d\'Acier',d:'Chaque enfant garde 6 cartes en main au lieu de 5.'},
+{id:'rouages',n:'Les Rouages',m:'Ville d\'Acier',d:'Les Soutiens valent 1 de plus.'},
+{id:'celestes',n:'Les Célestes',m:'Ville d\'Acier',d:'Une fois par partie, une manche gagnée fait avancer de 2 Lieux.'}
+];
+const GUI=[
+{id:'',n:'Sans guilde',d:'Conseillé pour les toutes premières parties.'},
+{id:'batisseurs',img:'batisseurs',n:'Bâtisseurs',d:'Rempart : une manche perdue ne fait pas avancer la Brume.'},
+{id:'guerriers',img:'guerriers',n:'Guerriers',d:'Charge : l\'assaut perd 4.'},
+{id:'herauts',img:'herauts',n:'Hérauts & Troubadours',d:'Chanson : la Brume recule d\'une case.'},
+{id:'marins',img:'marins',n:'Marins & Routeurs',d:'Bon vent : chaque enfant pioche 2 cartes.'},
+{id:'artisans',img:'artisans',n:'Artisans & Orfèvres',d:'Forge : une carte posée vaut 3 de plus.'},
+{id:'betes',img:'terre-et-betes',n:'Terre & Bêtes',d:'Appel des bêtes : pendant une manche, chaque Soutien vaut 2 de plus.'},
+{id:'strateges',img:'strateges-eclaireurs',n:'Stratèges & Éclaireurs',d:'Éclaireur : regardez l\'assaut avant de le retourner, et mettez-le sous la pile si vous voulez.'}
+];
+const DON={enrac:{n:'Enracinement',d:'Une fois par partie, la Brume ne bouge pas pendant une manche.'}};
+
+/* ---------- Missions de la Pierre ---------- */
+const SCALE=[[3,1],[3,1],[4,1],[4,2],[5,2],[5,3],[6,3]];
+const MI=[
+{ty:'exploration',ti:'Le Canyon qui chante',in:'Morne-Caillou a bouché les échos du canyon avec des rochers : plus rien ne chante. Ouvrez le chemin jusqu\'à son repaire !',end:'Morne-Caillou est apaisé. Il retire ses rochers en ronchonnant, et tout le canyon se remet à chanter.'},
+{ty:'sauvetage',ti:'Le bébé coincé sous la roche',in:'Un bébé tortue est coincé sous une grosse roche, tout au fond du repaire de Morne-Caillou. Allez le libérer.',end:'La roche roule sur le côté. Le bébé tortue sort la tête, cligne des yeux, et vient se blottir contre la figurine.'},
+{ty:'mystere',ti:'Qui a déplacé les pierres levées ?',in:'Cette nuit, les grandes pierres levées des Taillemonts ont bougé. Morne-Caillou ricane, mais ce n\'est pas lui ! Ramassez les indices en chemin, puis désignez le coupable.',clues:['Les pierres ont été poussées, pas soulevées : on voit de longues traces au sol.','Des petits éclats de grès traînent partout, comme des bouts de cornes.','On a entendu des coups sourds, boum, boum, toute la nuit.'],sus:['corneroc','grimparoc','moussroche'],ok:'corneroc',end:'C\'était un jeune Corneroc ! Il s\'entraînait à cogner pour devenir aussi fort que son père. Les Taillemonts l\'invitent à leurs concours de lutte.'},
+{ty:'exploration',ti:'Les grottes sous les racines',in:'Les Creusenains ont perdu le chemin de leurs grottes, sous les racines géantes. Morne-Caillou a mélangé tous les tunnels.',end:'Les grottes s\'allument de cristaux couleur de miel. Les Creusenains chantent si fort que les racines en tremblent.'},
+{ty:'sauvetage',ti:'L\'éboulement des Creusenains',in:'Un éboulement a enfermé trois mineurs Creusenains. Morne-Caillou garde la sortie. Vite !',end:'Les trois mineurs sortent couverts de poussière, en riant. Ils vous offrent chacun un petit caillou qui brille.'},
+{ty:'mystere',ti:'Les traces sur la falaise',in:'D\'étranges traces montent sur la grande falaise, et des fruits disparaissent des vergers. Trouvez les indices et le coupable.',clues:['Les traces montent tout droit, là où personne ne peut grimper.','Chaque trace a quatre doigts et un pouce, comme une petite main.','Des noyaux de fruits sont tombés au pied de la paroi.'],sus:['grimparoc','guettepierre','grondours'],ok:'grimparoc',end:'C\'était un Grimparoc ! Il cueillait des fruits pour ses petits, nichés tout en haut. Les vergers lui laissent désormais une branche rien qu\'à lui.'},
+{ty:'gardien',ti:'Les petits de la Tortue-Montagne',in:'Morne-Caillou retient les trois petits de la Tortue-Montagne. Le gardien du monde vous regarde : montrez que vous savez tenir solide, ensemble.',end:'Les trois petits retrouvent le dos de leur maman. La Tortue-Montagne vous offre le Don d\'Enracinement : rester debout quoi qu\'il arrive.'}
+];
+const TYN={sauvetage:'Sauvetage',exploration:'Exploration',mystere:'Mystère',gardien:'Gardien'};
+
+function egg(l,crack=0,size=200){
+ const id='e'+(uid++);const P='M50 6C74 6 92 46 92 74c0 24-19 40-42 40S8 98 8 74C8 46 26 6 50 6z';
+ const base={1:['#e9b27a','#c98a4e'],2:['#ecbd85','#c98a4e'],3:['#e6dcd2','#a89c94'],4:['#f6d77a','#c9902a'],5:['#f7e2c4','#d9a56e'],6:['#f3e6a0','#d9b24a'],7:['#e0704a','#8a2c1c']}[l];
+ let deco='';
+ if(l==2)deco=[[34,40,6],[60,30,4],[70,62,7],[30,78,5],[52,90,6],[44,58,3],[76,86,4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#8a4a1e" opacity=".55"/>`).join('');
+ if(l==3||l==4||l==7)deco=`<rect width="100" height="120" fill="url(#${id}s)"/>`;
+ if(l==5)deco=`<ellipse cx="50" cy="78" rx="18" ry="22" fill="#7a4a2a" opacity=".28"/><path d="M30 30 L44 60 L36 98" stroke="#fff" stroke-width="2" opacity=".7" fill="none"/>`;
+ if(l==7)deco+=`<path d="M50 8 L44 34 L56 50 L46 74 L58 92 L50 114" stroke="#ffd54a" stroke-width="3.5" fill="none"/>`;
+ const glow=l>=6?`<ellipse cx="50" cy="64" rx="58" ry="66" fill="url(#${id}g)"/>`:'';
+ const cr=[`M50 20 L44 38 L54 46`,`M54 46 L46 62 L56 72 L48 86`,`M48 86 L40 98 M56 72 L68 80`];
+ const cracks=cr.slice(0,crack).map(d=>`<path d="${d}" stroke="#3a2416" stroke-width="2.4" fill="none" stroke-linejoin="round"/>`).join('');
+ const scale=l==3?'#fff':l==4?'#fff2b0':'#ffb08a';
+ return `<svg class="egg" width="${size}" viewBox="-12 -8 124 132" aria-label="Œuf ${LV[l]}">
+ <defs><radialGradient id="${id}b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity="${l==5?.9:.55}"/><stop offset=".25" stop-color="${base[0]}" stop-opacity="${l==5?.55:1}"/><stop offset="1" stop-color="${base[1]}" stop-opacity="${l==5?.7:1}"/></radialGradient>
+ <radialGradient id="${id}g"><stop offset=".55" stop-color="${l==7?'#ffb04a':'#d9ff9a'}" stop-opacity=".55"/><stop offset="1" stop-color="#d9ff9a" stop-opacity="0"/></radialGradient>
+ <pattern id="${id}s" width="12" height="9" patternUnits="userSpaceOnUse"><path d="M0 9a6 6 0 0 1 12 0" fill="none" stroke="${scale}" stroke-width="1.6" opacity=".75"/></pattern>
+ <clipPath id="${id}c"><path d="${P}"/></clipPath></defs>
+ ${glow}<ellipse cx="50" cy="116" rx="32" ry="5" fill="#3a2416" opacity=".18"/>
+ <path d="${P}" fill="url(#${id}b)"/><g clip-path="url(#${id}c)">${deco}<path d="M70 20 Q96 60 80 108 L100 120 L100 0Z" fill="#3a2416" opacity=".12"/></g>
+ <path d="M32 26 Q26 40 26 52" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55" fill="none"/>${cracks}</svg>`;
+}
+
+
+/* ---------- Petits rendus ---------- */
+const creCard=(id,on,btn)=>{const c=CR[id];const t=c.t.map(k=>`<span class="tal">${ic(k)}${TAL[k].n} −${red(c)}</span>`).join('');
+ return `<${btn?'button':'div'} class="cre ${on?'on':''}" style="--rc:${LC[c.l]}" ${btn?`data-a="${btn}" data-x="${id}"`:''}>${c.img?`<img class="pic" src="img/${c.img}.webp" alt="" loading="lazy">`:''}<span class="lvl">${LV[c.l]}</span><h3>${esc(c.n)}</h3><div class="an">${esc(c.a)}</div><div>${t}</div>${c.p?`<div class="pw">${esc(c.p)}</div>`:''}</${btn?'button':'div'}>`};
+const gem='<svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#fff" opacity=".85"/><path d="M2 9h20M8 3l4 18 4-18" stroke="#0003" fill="none"/></svg>';
+function kHTML(k,on,no,act){
+ const a=act?`data-a="${act}" data-x="${k.u}"`:'';const tag=act?'button':'div';
+ if(k.k=='c')return `<${tag} class="k c ${on?'on':''} ${no?'no':''}" style="--kc:${COL[k.c].c}" ${a} aria-label="Cristal ${COL[k.c].n} ${k.v}"><span>${COL[k.c].m}</span><span class="v">${k.v}</span>${gem}</${tag}>`;
+ if(k.k=='s')return `<${tag} class="k s ${on?'on':''} ${no?'no':''}" ${a} aria-label="Soutien ${esc(k.n)} ${k.v}"><span>Soutien</span><span class="v">${k.v}</span><span>${esc(k.n)}</span></${tag}>`;
+ if(k.k=='d')return `<${tag} class="k s ${on?'on':''} ${no?'no':''}" ${a} title="Double la valeur d'une carte posée"><span>Soutien</span><span class="v">×2</span><span>Dédoublement</span></${tag}>`;
+ return `<${tag} class="k x ${on?'on':''} ${no?'no':''}" ${a} title="${esc(SPE[k.s].d)}"><span>Spéciale</span>${k.s=='automate'?'<span class="v">5</span>':''}<span>${esc(SPE[k.s].n)}</span></${tag}>`;
+}
+const kName=k=>k.k=='d'?'Dédoublement':k.k=='c'?`Cristal ${COL[k.c].n} ${k.v}`:k.k=='s'?`${k.n} (${k.v})`:SPE[k.s].n;
+
+/* ---------- État ---------- */
+const KEY='aethervolt-pierre-v2';
+let S,uid=1;
+const fresh=()=>({scr:'setup',np:2,names:['','','','','',''],men:[],mi:0,dons:[],hero:{cid:'',peu:'',gui:'',don:''},hatch:null,g:null});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>S);
+const H=()=>S.np==1?2:S.np;
+const hname=i=>S.np==1?(i?'Main droite':'Main gauche'):(S.names[i]||'').trim()||('Enquêteur '+(i+1));
+
+let ecr='';
+function render(){save();const nv=S.scr!==ecr;ecr=S.scr;({setup,eclosion,carnet,hero,game,egg:eggScr,end}[S.scr]||setup)();if(S.scr=='game')range();if(nv&&scrollY>G.offsetTop)scrollTo(0,Math.max(0,G.offsetTop-10))}
+/* Sur téléphone, la consigne et ses boutons restent collés en bas, sous la main du joueur. */
+function range(){const c=$('#ctl');if(c&&matchMedia('(max-width:700px)').matches){const p=c.closest('.panel');p.classList.add('colle');G.append(p)}}
+
+/* ---------- Écran : joueurs ---------- */
+function setup(){
+ G.innerHTML=`<div class="top"><div class="panel">
+ <h2>Qui part à l'aventure ?</h2>
+ <p class="muted">Tous les enfants jouent ensemble contre le sorcier. Un adulte joue le Conteur et retourne les assauts (ici, c'est le bouton).</p>
+ <div class="row" style="margin:12px 0">${[1,2,3,4,5,6].map(i=>`<button class="${S.np==i?'':'alt'} sm" data-a="np" data-x="${i}">${i}</button>`).join('')}<span class="muted">enfant${S.np>1?'s':''}${S.np==1?' (il joue avec deux mains)':''}</span></div>
+ <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">${Array.from({length:S.np},(_,i)=>`<label>Enfant ${i+1}<input id="p${i}" value="${esc(S.names[i]||'')}" placeholder="Prénom" maxlength="14"></label>`).join('')}</div>
+ <p style="margin-top:16px"><button class="gold" data-a="start">${eclos()?'Continuer':'Le Jour de l\'Éclosion'}</button></p></div>
+ <div class="panel" style="text-align:center"><img class="shot" src="img/cour-des-assignations.webp" alt="Les élèves réunis dans la Cour des Assignations de l'Académie" style="margin-bottom:10px"><div class="row" style="justify-content:center">${[1,4,7].map(l=>egg(l,0,80)).join('')}</div>
+ <p class="msg">Un seul héros pour toute l'équipe, un sorcier en face, et un œuf toujours plus rare à chaque victoire.</p></div></div>`;
+}
+const keepNames=()=>{for(let i=0;i<6;i++){const e=$('#p'+i);if(e)S.names[i]=e.value}};
+
+/* ---------- Écran : éclosion des œufs de naissance ---------- */
+function eclosion(){
+ const H5=C.filter(c=>c.l==1);
+ const open=S.hatch||{};
+ const all=H5.every(c=>open[c.id]>=3);
+ G.innerHTML=`<div class="panel"><h2>Le Jour de l'Éclosion</h2>
+ <p class="muted">Voici les Œufs de Lune des élèves du Monde de la Pierre. Tapez trois fois sur chacun pour le réveiller. Ils formeront votre Ménagerie.</p>
+ <div class="cards" style="margin-top:14px">${H5.map(c=>(open[c.id]||0)>=3?`<div class="pop">${creCard(c.id)}</div>`:`<button class="alt" style="padding:6px" data-a="tap" data-x="${c.id}" aria-label="Taper sur l'œuf"><div id="eg-${c.id}">${egg(1,open[c.id]||0,120)}</div><span class="muted">${['Tape !','Il bouge !','Ça craque…'][open[c.id]||0]}</span></button>`).join('')}</div>
+ <p style="margin-top:16px"><button class="gold" data-a="toCarnet" ${all?'':'disabled'}>Ouvrir le carnet de campagne</button></p></div>`;
+}
+
+/* ---------- Écran : carnet de campagne ---------- */
+function carnet(){
+ const n=S.mi;
+ const steps=MI.map((m,i)=>`<div class="${i>n?'lock':''}">${egg(i+1,i<n?3:0,56)}<br>${i+1}. ${esc(m.ti)}${i<n?' ✓':''}</div>`).join('');
+ const fin=n>=7;
+ G.innerHTML=`<div class="panel" style="margin-bottom:18px"><div class="row sp"><h2>Campagne du Monde de la Pierre</h2><span class="tag t-gardien">contre Morne-Caillou</span></div>
+ <img class="shot" src="img/guide-terre.webp" alt="Page-guide du Monde de la Pierre" style="margin:10px 0" loading="lazy">
+ <p class="muted">Mission 1 : œuf Commun, mission 2 : Peu commun, et ainsi de suite jusqu'au Dragon. Une mission ratée se rejoue, l'œuf attend sagement.</p>
+ <div class="steps" style="margin:12px 0">${steps}</div>
+ ${fin?'<p class="msg">Campagne terminée : le Don d\'Enracinement est à vous. Vous pouvez rejouer la mission 7 avec un héros plus fort.</p>':''}
+ <button class="gold" data-a="toHero">${fin?'Rejouer la mission du gardien':'Mission '+(n+1)+' : '+esc(MI[n].ti)}</button></div>
+ <h2 style="margin-bottom:10px">La Ménagerie</h2><div class="cards">${S.men.map(id=>creCard(id)).join('')}</div>`;
+}
+
+/* ---------- Écran : créer le héros ---------- */
+function hero(){
+ const h=S.hero,m=MI[Math.min(S.mi,6)];
+ const pick=(ar,key,act)=>`<div class="opts">${ar.map(x=>`<button class="opt ${h[key]==x.id?'on':''}" data-a="${act}" data-x="${x.id}">${x.img?`<img class="gpic" src="img/${x.img}.webp" alt="" loading="lazy">`:''}<b>${esc(x.n)}</b>${x.m?`<span class="muted">${esc(x.m)} · </span>`:''}${esc(x.d)}</button>`).join('')}</div>`;
+ const pl=i=>esc(hname(i%H()));
+ G.innerHTML=`<div class="panel"><div class="row sp"><h2>Créons notre héros</h2><span class="tag t-${m.ty}">${TYN[m.ty]} · ${esc(m.ti)}</span></div>
+ <p class="muted">Chaque carte est choisie par un enfant différent.</p>
+ <h3 style="margin:16px 0 8px">Le Compagnon · choisi par ${pl(0)}</h3>
+ <div class="cards">${S.men.map(id=>creCard(id,h.cid==id,'pCid')).join('')}</div>
+ <h3 style="margin:18px 0 8px">Le Peuple · choisi par ${pl(1)}</h3>${pick(PEU,'peu','pPeu')}
+ <h3 style="margin:18px 0 8px">La Guilde · choisie par ${pl(2)}</h3>${pick(GUI,'gui','pGui')}
+ ${S.dons.length?`<h3 style="margin:18px 0 8px">Le Don · choisi par ${pl(3)}</h3>${pick([{id:'',n:'Sans Don',d:''},...S.dons.map(d=>({id:d,...DON[d]}))],'don','pDon')}`:''}
+ <div class="row" style="margin-top:18px"><button class="gold" data-a="go" ${h.cid&&h.peu?'':'disabled'}>Mise en place et c'est parti</button><button class="alt" data-a="toCarnet">Retour</button></div></div>`;
+}
+
+/* ---------- Partie ---------- */
+function newGame(){
+ const mi=Math.min(S.mi,6),m=MI[mi],[N,b0]=SCALE[mi];
+ let pile=[];CK.forEach(c=>CRV[c].forEach(v=>pile.push({k:'c',c,v})));SUP.forEach(([v,n])=>pile.push({k:'s',v,n}));REN.forEach(n=>pile.push({k:'s',v:4,n}));for(let i=0;i<4;i++)pile.push({k:'d'});
+ Object.keys(SPE).forEach(s=>{pile.push({k:'x',s});if(s=='ohlala')pile.push({k:'x',s})});
+ pile=shuffle(pile).map(k=>({...k,u:uid++}));
+ let path;const L=Object.entries(LIEU).flatMap(([k,x])=>Array(x.k).fill(k));
+ if(m.ty=='mystere')path=shuffle(['trouv','trouv','trouv',...shuffle(L.filter(x=>x!='trouv')).slice(0,N-3)]);else path=shuffle(L).slice(0,N);
+ const g={mi,path,rev:path.map(()=>false),pos:0,brume:b0,ad:shuffle(ADV),pile,disc:[],hands:Array.from({length:H()},()=>[]),men:0,q:[],passed:[],tab:[],as:null,col:null,md:{},used:{},ph:'pre',log:[],clue:0,wrong:[],sel:{h:-1,u:[]},pont:0};
+ S.g=g;
+ const lim=lim0();const chez=1; // portail « Chez soi » : la Ménagerie vient de la Pierre
+ g.hands.forEach((h,i)=>draw(i,lim+chez));
+ if(S.hero.peu=='galopins')advance(1,true);
+ g.log=[`Le héros part du Portail de pierre brute. Chez soi : chacun pioche une carte de plus.`];
+ S.scr='game';render();
+}
+const lim0=()=>S.hero.peu=='humains'?6:5;
+function draw(i,n){const g=S.g;for(let j=0;j<n;j++){if(!g.pile.length){if(!g.disc.length)return;g.pile=shuffle(g.disc);g.disc=[]}g.hands[i].push(g.pile.pop())}}
+const curA=()=>{const g=S.g;if(!g.as)return null;const c=g.as[0],i=+g.as.slice(1);const a=ASS[c][i];return{c:g.col||c,n:a[0],f:H()<=3?a[1]:a[2],t:a[3]}};
+function force(){
+ const g=S.g,a=curA();if(!a)return 0;const c=CR[S.hero.cid];
+ let f=a.f+g.pont;const det=[`${a.f}`];if(g.pont)det.push(`+2 pont branlant`);
+ if(S.np<=2){f-=2;det.push(`−2 petite équipe`)}
+ if(S.np>=6){f+=4;det.push(`+4 grande équipe`)}
+ if(c.t.includes(a.t)){f-=red(c);det.push(`−${red(c)} ${c.n} sait ${TAL[a.t].n.toLowerCase()}`)}
+ if(g.md.doyenne){f-=3*g.md.doyenne;det.push('−3 la Doyenne')}
+ if(g.md.charge){f-=4;det.push('−4 Charge')}
+ if(g.md.marteaux){f-=5;det.push('−5 Deux marteaux')}
+ return{f:Math.max(0,f),det};
+}
+function kval(k){
+ const g=S.g;
+ if(k.k=='c')return k.v+(S.hero.peu=='taillemonts'&&k.c=='o'?1:0);
+ if(k.k=='s')return k.v+(S.hero.peu=='rouages'?1:0)+(g.md.betes?2:0);
+ if(k.k=='d')return 0;
+ return SPE[k.s].v||0;
+}
+function total(){
+ const g=S.g;let s=g.tab.reduce((a,t)=>a+(t.k.k=='d'?0:kval(t.k))*2**(t.x2||0),0);
+ if(g.md.forge)s+=3;
+ return s;
+}
+const legal=k=>k.k!='c'||k.c==curA()?.c;
+function advance(n,quiet){
+ const g=S.g,N=g.path.length;
+ for(let j=0;j<n;j++){
+  if(g.pos>N)return;
+  g.pos++;if(g.pos>N)return;
+  const i=g.pos-1;g.rev[i]=true;const l=g.path[i],L=LIEU[l];
+  const m=MI[g.mi];
+  if(l=='trouv'&&m.ty=='mystere'){g.clue++;g.log.push(`Trouvaille ! Indice ${g.clue} : ${m.clues[g.clue-1]}`);continue}
+  if(l=='trouv'||l=='source')g.hands.forEach((h,k)=>draw(k,1));
+  if(l=='clair')g.brume=Math.max(0,g.brume-1);
+  if(l=='pont')g.pont=2;
+  if(l=='feu'){g.hands.forEach((h,k)=>{g.disc.push(...h);g.hands[k]=[];draw(k,5)})}
+  if(!quiet||l)g.log.push(`${L.n} : ${L.d}`);
+  if(l=='racc')n++;
+ }
+}
+
+function game(){
+ const g=S.g,m=MI[g.mi],N=g.path.length,a=curA(),F=force(),T=total();
+ const path=`<div class="lieu port ${g.pos==0?'here':''}"><span>Portail</span>${g.pos==0?'<span class="fig">'+esc(CR[S.hero.cid].n[0])+'</span>':''}</div>`+
+  g.path.map((l,i)=>`<div class="lieu ${g.rev[i]?'':'hid'} ${g.pos==i+1?'here':''}"><span>${g.rev[i]?esc(LIEU[l].n):'?'}</span>${g.pos==i+1?'<span class="fig">'+esc(CR[S.hero.cid].n[0])+'</span>':''}</div>`).join('')+
+  `<div class="lieu rep ${g.pos>N?'here':''}"><span>Repaire</span><span>Morne-Caillou</span></div>`;
+ const brume=Array.from({length:6},(_,i)=>`<i class="${i<g.brume?'on':''}">${i+1}</i>`).join('');
+ const hc=CR[S.hero.cid],pe=PEU.find(p=>p.id==S.hero.peu),gu=GUI.find(x=>x.id==S.hero.gui),dn=S.hero.don&&DON[S.hero.don];
+ const once=(k,lab,dis)=>`<button class="alt sm" data-a="pw" data-x="${k}" ${g.used[k]||dis?'disabled':''}>${g.used[k]?'✓ ':''}${lab}</button>`;
+ const inRound=g.ph=='resp';
+ let pw='';
+ if(gu&&gu.id&&gu.id!='strateges')pw+=once('g_'+gu.id,gu.n,['batisseurs','guerriers','artisans','betes'].includes(gu.id)&&!inRound);
+ if(gu&&gu.id=='strateges')pw+=once('g_strateges',gu.n,g.ph!='pre');
+ if(dn)pw+=once('d_enrac','Enracinement',!inRound);
+ if(S.hero.peu=='celestes')pw+=once('p_celestes','Célestes : +2 Lieux si gagné',!inRound);
+ if(hc.id=='brisemont')pw+=once('c_marteaux','Deux marteaux',!inRound);
+ if(hc.id=='ambrecoeur')pw+=once('c_ambre','Cœur d\'ambre');
+ if(hc.id=='ambrecaille')pw+=once('c_dragon','Souffle du Dragon',!(inRound&&a&&a.c=='o'));
+ if(hc.id=='tortuemontagne')pw+=once('c_carapace','Carapace',!inRound);
+ if(hc.id=='pyrrheon')pw+=once('c_lave','Souffle de lave',!(inRound&&a&&a.c=='r'));
+ const act=g.q[0];
+ G.innerHTML=`<div class="row sp" style="margin-bottom:10px"><div><span class="tag t-${m.ty}">Pierre ${g.mi+1} · ${TYN[m.ty]}</span><h2 style="margin-top:6px">${esc(m.ti)}</h2></div><button class="alt sm" data-a="quit">Carnet</button></div>
+ <div class="panel" style="margin-bottom:14px;padding:12px"><div class="path">${path}</div>
+ <div class="row sp"><b>Brume</b><span class="muted">case 6 : le sorcier s'échappe</span></div><div class="brume" style="margin-top:4px">${brume}</div></div>
+ <div class="top"><div>
+ ${g.sort?`<div class="panel" style="margin-bottom:12px;padding:12px;background:#5a4a6a;color:#fff"><b style="font-size:20px">Sortilège : ${esc(SORT[+g.sort.slice(1)][0])}</b><p>${esc(SORT[+g.sort.slice(1)][1])} Chaque faute fait avancer la Brume.</p><button class="gold sm" data-a="faute" ${g.ph=='lost'||g.ph=='won'?'disabled':''}>Oups ! Une faute</button></div>`:''}
+ ${a?`<div class="asl" style="--ac:${COL[a.c].c};background-image:linear-gradient(90deg,${COL[a.c].c} 30%,${COL[a.c].c}aa 65%,#0000),url(img/paysage-${({o:'terre',v:'jungle',b:'glace',r:'feu',p:'tenebres'})[a.c]}-petit.webp)"><div class="f">${F.f}${F.f!=a.f?`<s>${a.f}</s>`:''}</div><div><b style="font-size:20px">${esc(a.n)}</b> · assaut ${COL[a.c].n}${g.col?' (changé)':''}<br><span class="tal">${ic(a.t)}${TAL[a.t].n}</span><div style="font-size:13px;margin-top:4px">${F.det.slice(1).map(esc).join(' · ')}</div>
+ <div class="meter"><b style="width:${Math.min(100,F.f?T/F.f*100:100)}%"></b></div><div style="font-weight:800;margin-top:4px">Total posé : ${T} / ${F.f}</div></div></div>`
+ :`<div class="asl" style="--ac:#6b5a7a"><div class="f">?</div><div><b style="font-size:20px">Morne-Caillou, le Sorcier des Éboulis</b><br>Ruse : quand il gagne une manche, le Meneur défausse une carte.</div></div>`}
+ <div class="panel" style="margin-top:12px;padding:12px"><b>Cartes posées</b><div class="tab" style="margin-top:6px">${g.tab.map(t=>kHTML(t.k,false,false,g.ph=='dbl'&&t.k.k!='d'?'dbl':'')+(t.x2?`<b style="align-self:center">×${2**t.x2}</b>`:'')).join('')||'<span class="muted">Rien pour l\'instant.</span>'}</div></div>
+ </div><div>
+ <div class="panel" style="padding:12px"><div id="ctl">${ctl()}</div></div>
+ <div class="panel" style="margin-top:12px;padding:12px"><b>Notre héros</b>
+ <div class="hero" style="margin-top:6px"><div class="pc" style="border-left:6px solid ${LC[hc.l]}"><b>${esc(hc.n)}</b>${hc.t.map(t=>`<span title="${TAL[t].n}" style="display:inline-block;width:20px;vertical-align:middle">${ic(t)}</span>`).join('')} −${red(hc)}</div>
+ <div class="pc"><b>${esc(pe.n)}</b>${esc(pe.d)}</div>${gu&&gu.id?`<div class="pc"><b>${esc(gu.n)}</b>${esc(gu.d)}</div>`:''}${dn?`<div class="pc"><b>${esc(dn.n)}</b>${esc(dn.d)}</div>`:''}</div>
+ ${pw?`<div class="row" style="margin-top:8px">${pw}</div>`:''}</div>
+ </div></div>
+ <h3 style="margin:18px 0 8px">Les mains</h3><p class="muted" style="margin:-4px 0 8px">On joue cartes visibles : touchez une carte pour la choisir, puis posez-la ou donnez-la à un ami.</p>
+ <div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))">${g.hands.map((h,i)=>`<div class="hand ${act===i&&inRound?'act':''} ${g.passed.includes(i)?'done':''}"><div class="row sp"><b>${esc(hname(i))}${i==g.men?' · Meneur':''}</b><span class="muted">${act===i&&inRound?'à toi !':g.passed.includes(i)?'a joué':''}</span></div>
+ <div class="hcards">${hideCards()&&inRound&&act!==i?`<span class="muted">${h.length} cartes cachées</span>`:h.map(k=>kHTML(k,g.sel.h==i&&g.sel.u.includes(k.u),inRound&&act===i&&!legal(k),'sel')).join('')||'<span class="muted">Main vide</span>'}</div></div>`).join('')}</div>
+ <div class="panel" style="margin-top:14px;padding:12px"><b>Le récit</b>${g.log.slice(-4).reverse().map((l,i)=>`<p style="${i?'':'font-weight:800'}">${esc(l)}</p>`).join('')}</div>`;
+}
+function ctl(){
+ const g=S.g,m=MI[g.mi];const act=g.q[0];
+ const sel=g.sel,sk=sel.h>=0?g.hands[sel.h].filter(k=>sel.u.includes(k.u)):[];
+ let give='';
+ if(sk.length==1&&sk[0].k=='x'&&sk[0].s=='heraut'&&g.sort&&['pre','resp'].includes(g.ph))give+=`<p style="margin-top:10px"><button class="gold sm" data-a="heraut">Jouer le Contre-chant maintenant</button></p>`;
+ if(sk.length==1&&!['ruse','gorr','dbl'].includes(g.ph)&&!tied())give+=`<p style="margin:10px 0 4px">Donner <b>${esc(kName(sk[0]))}</b> à :</p><div class="row">${g.hands.map((_,i)=>i==sel.h?'':`<button class="alt sm" data-a="give" data-x="${i}">${esc(hname(i))}</button>`).join('')}</div>`;
+ if(g.ph=='pre')return `<h3>Manche : ${esc(hname(g.men))} est Meneur</h3><p>Le Conteur retourne l'assaut du sorcier.</p><div class="row"><button class="gold" data-a="flip">Retourner l'assaut</button></div>${g.peek?`<p style="margin-top:10px">Éclaireur : le prochain assaut est <b>${esc(adName(g.peek).n)}</b>.</p><div class="row"><button class="alt sm" data-a="bury">Le mettre sous la pile</button></div>`:''}${give}`;
+ if(g.ph=='resp'){
+  const hasVal=g.tab.some(t=>t.k.k!='d'&&kval(t.k)>0)||sk.some(k=>k.k!='d'&&kval(k)>0);const ok=sk.length&&sel.h===act&&sk.every(legal)&&(!sk.some(k=>k.k=='d')||hasVal);
+  return `<h3>À toi, ${esc(hname(act))} !</h3><p class="muted">Pose des Cristaux ${COL[curA().c].n}, des Soutiens ou des Spéciales. Une seule fois par manche.</p>
+  <div class="row"><button class="gold" data-a="play" ${ok?'':'disabled'}>Poser ${sk.length&&sel.h===act?sk.length+' carte'+(sk.length>1?'s':''):'la sélection'}</button><button class="alt" data-a="pass">Je passe</button></div>${give}`;
+ }
+ if(g.ph=='color')return `<h3>Le Rouage inventeur</h3><p>Quelle couleur pour l'assaut ?</p><div class="row">${CK.map(c=>`<button class="sm" style="background:${COL[c].c}" data-a="color" data-x="${c}">${COL[c].n}</button>`).join('')}</div>`;
+ if(g.ph=='aurorin'){const nx=g.ad.slice(-3).reverse();return `<h3>Les prochains assauts</h3><p>Touchez un assaut pour le mettre en premier.</p><div class="row">${nx.map((x,i)=>`<button class="sm" style="background:${adName(x).c}" data-a="aur" data-x="${x}">${i+1}. ${esc(adName(x).n)}</button>`).join('')}</div><p><button class="alt sm" data-a="aurok">C'est rangé</button></p>`}
+ if(g.ph=='count'){const F=force().f,T=total();const win=g.md.auto||T>=F;
+  return `<h3>On compte : ${T} contre ${F}${g.md.auto?' (gagné d\'office)':''}</h3><p class="msg">${win?'Manche gagnée ! La figurine avance.':'Le sorcier gagne la manche.'}</p><button class="gold" data-a="resolve">Continuer</button>`}
+ if(g.ph=='dbl')return `<h3>Dédoublement</h3><p>Touchez une carte posée pour doubler sa valeur.</p>`;
+ if(g.ph=='gorr'){const h=g.gq[0];return `<h3>Entraînement de Maître Gorr</h3><p>${esc(hname(h))}, touche une carte de ta main à donner à ${esc(hname((h+1)%H()))}.</p>`}
+ if(g.ph=='ruse')return `<h3>Ruse de Morne-Caillou</h3><p>${esc(hname(g.men))}, touche une carte de ta main à défausser.</p>`;
+ if(g.ph=='suspect')return `<h3>Qui est le coupable ?</h3><ul>${m.clues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><div style="display:grid;gap:8px">${m.sus.map(id=>`<button class="opt" data-a="accuse" data-x="${id}" ${g.wrong.includes(id)?'disabled':''}><b>${esc(CR[id].n)}</b>${esc(CR[id].a)}</button>`).join('')}</div>`;
+ if(g.ph=='won')return `<h2>Morne-Caillou est apaisé !</h2><p>${esc(m.end)}</p><p style="margin:12px 0">${Sceau.bouton('cartes',g.sil?3:2)}</p><button class="gold" data-a="reward">${g.mi<S.mi?'Retour au carnet':'Ouvrir notre œuf '+LV[g.mi+1].toLowerCase()}</button>`;
+ if(g.ph=='lost')return `<h2>Le sorcier s'échappe dans la Brume</h2><p>On ne perd rien : la mission se rejoue, et l'œuf attend sagement.</p><p style="margin:12px 0">${Sceau.bouton('cartes',1)}</p><div class="row"><button class="gold" data-a="retry">Rejouer</button><button class="alt" data-a="quit">Carnet</button></div>`;
+ return '';
+}
+function startRound(){
+ const g=S.g;g.sort=null;g.q=Array.from({length:H()},(_,i)=>(g.men+i)%H());g.passed=[];g.tab=[];g.md={};g.col=null;g.sel={h:-1,u:[]};
+ if(S.hero.peu=='creusenains')draw(g.men,1);
+}
+function nextPh(){const g=S.g;const n=(g.pq||[]).shift();if(n){g.ph=n;return}if(g.q.length)g.ph='resp';else toCount()}
+function toCount(){const g=S.g;g.ph='count';g.sel={h:-1,u:[]}}
+function endRound(){
+ const g=S.g;g.sort=null;g.disc.push(...g.tab.map(t=>t.k));g.tab=[];g.as=null;g.col=null;g.pont=g.pontNext||0;g.pontNext=0;g.md={};
+ const lim=lim0();g.hands.forEach((h,i)=>{if(h.length<lim)draw(i,lim-h.length)});
+ g.men=(g.men+1)%H();g.ph='pre';g.peek=null;
+}
+function checkEnd(){
+ const g=S.g;
+ if(g.brume>=6){g.brume=6;g.ph='lost';g.log.push('La Brume a recouvert le chemin.');return true}
+ if(g.pos>g.path.length){g.ph=MI[g.mi].ty=='mystere'?'suspect':'won';g.log.push('Le héros entre dans le repaire !');return true}
+ return false;
+}
+
+/* ---------- Actions ---------- */
+const A={
+np:x=>{keepNames();S.np=+x;render()},
+start:()=>{keepNames();S.scr=eclos()?'carnet':'eclosion';S.hatch=S.hatch||{};render()},
+tap:x=>{S.hatch[x]=(S.hatch[x]||0)+1;if(S.hatch[x]>=3&&!S.men.includes(x))S.men.push(x);render();const e=$('#eg-'+x);if(e)e.classList.add('wob')},
+toCarnet:()=>{S.scr='carnet';render()},
+toHero:()=>{S.scr='hero';if(!S.men.includes(S.hero.cid))S.hero.cid='';render()},
+pCid:x=>{S.hero.cid=x;render()},pPeu:x=>{S.hero.peu=x;render()},pGui:x=>{S.hero.gui=x;render()},pDon:x=>{S.hero.don=x;render()},
+go:()=>newGame(),
+quit:()=>{S.scr='carnet';render()},
+retry:()=>newGame(),
+flip:()=>{const g=S.g;g.peek=null;startRound();const nx=()=>{if(!g.ad.length)g.ad=shuffle(ADV);return g.ad.pop()};let x=nx();while(x[0]=='S'){g.sort=x;g.log.push(`Sortilège du sorcier : ${SORT[+x.slice(1)][0]}. ${SORT[+x.slice(1)][1]}`);x=nx()}g.as=x;const a=curA();g.log.push(`Assaut ${COL[a.c].n} : ${a.n}, force ${a.f}.`);g.ph='resp';render()},
+bury:()=>{const g=S.g;g.ad.unshift(g.ad.pop());g.peek=null;g.log.push('L\'assaut repart sous la pile.');render()},
+sel:x=>{const g=S.g;x=+x;const h=g.hands.findIndex(h=>h.some(k=>k.u==x));
+ if(g.ph=='gorr'){if(h!=g.gq[0])return;const i=g.hands[h].findIndex(k=>k.u==x);const [k]=g.hands[h].splice(i,1);const to=(h+1)%H();g.hands[to].push(k);g.log.push(`${hname(h)} donne ${kName(k)} à ${hname(to)}.`);g.gq.shift();if(!g.gq.length)nextPh();render();return}
+ if(g.ph=='dbl')return;
+ if(g.ph=='ruse'){if(h!=g.men)return;const i=g.hands[h].findIndex(k=>k.u==x);const [k]=g.hands[h].splice(i,1);g.disc.push(k);g.log.push(`${hname(h)} défausse ${kName(k)}.`);endRound();render();return}
+ if(g.sel.h!=h)g.sel={h,u:[]};g.sel.u=g.sel.u.includes(x)?g.sel.u.filter(u=>u!=x):[...g.sel.u,x];render()},
+give:x=>{const g=S.g,h=g.sel.h,u=g.sel.u[0];const i=g.hands[h].findIndex(k=>k.u==u);const [k]=g.hands[h].splice(i,1);g.hands[+x].push(k);g.log.push(`${hname(h)} donne ${kName(k)} à ${hname(+x)}.`);g.sel={h:-1,u:[]};render()},
+play:()=>{const g=S.g,h=g.q[0];const ks=g.hands[h].filter(k=>g.sel.u.includes(k.u)&&legal(k));
+ g.hands[h]=g.hands[h].filter(k=>!ks.includes(k));ks.forEach(k=>g.tab.push({k,by:h}));g.sel={h:-1,u:[]};
+ g.log.push(`${hname(h)} pose ${ks.map(kName).join(', ')}.`);g.passed.push(h);g.q.shift();
+ const pend=[];const nd=ks.filter(k=>k.k=='d').length;if(nd){g.dq=nd;pend.push('dbl')}
+ ks.filter(k=>k.k=='x').forEach(k=>{const s=k.s;
+  if(s=='doyenne')g.md.doyenne=(g.md.doyenne||0)+1;
+  if(s=='gorr'){g.hands.forEach((_,i)=>draw(i,1));pend.push('gorr');g.gq=Array.from({length:H()},(_,i)=>(g.men+i)%H())}
+  if(s=='lumifee')g.brume=Math.max(0,g.brume-1);
+  if(s=='osrieur')g.md.nob=1;
+  if(s=='oeuf')g.md.oeuf=1;
+  if(s=='heraut')g.sort=null;
+  if(s=='ecumiere'){for(let j=0;j<2&&g.disc.length;j++)g.hands[h].push(g.disc.pop())}
+  if(s=='ohlala'){g.hands.unshift(g.hands.pop());}
+  if(s=='conseil'){const all=shuffle(g.hands.flat());g.hands=g.hands.map(()=>[]);all.forEach((k,i)=>g.hands[i%H()].push(k))}
+  if(s=='hurlenord'){const back=g.passed.filter(i=>i!=h);g.q.push(...back);g.passed=g.passed.filter(i=>i==h)}
+  if(s=='rouage')pend.push('color');
+  if(s=='aurorin')pend.push('aurorin');
+  g.log.push(`${SPE[s].n} : ${SPE[s].d}`);
+ });
+ g.pq=pend;nextPh();render()},
+pass:()=>{const g=S.g,h=g.q.shift();g.passed.push(h);g.sel={h:-1,u:[]};g.log.push(`${hname(h)} passe.`);if(!g.q.length)toCount();render()},
+color:x=>{const g=S.g;g.col=x;g.log.push(`L'assaut devient ${COL[x].n}.`);nextPh();render()},
+aur:x=>{const g=S.g;const i=g.ad.lastIndexOf(x);g.ad.splice(i,1);g.ad.push(x);render()},
+aurok:()=>{nextPh();render()},
+dbl:x=>{const g=S.g;const t=g.tab.find(t=>t.k.u==+x);if(!t||t.k.k=='d')return;t.x2=(t.x2||0)+1;g.log.push(`Dédoublement : ${kName(t.k)} compte double.`);if(--g.dq<=0)nextPh();render()},
+heraut:()=>{const g=S.g,h=g.sel.h;const i=g.hands[h].findIndex(k=>k.u==g.sel.u[0]);const [k]=g.hands[h].splice(i,1);g.disc.push(k);g.sort=null;g.sel={h:-1,u:[]};g.log.push(`${hname(h)} chante le Contre-chant du Héraut : le Sortilège est brisé !`);render()},
+faute:()=>{const g=S.g;g.brume++;g.log.push('Oups ! Une faute : la Brume avance.');checkEnd();render()},
+pw:x=>{const g=S.g;g.used[x]=1;
+ if(x=='g_batisseurs'||x=='d_enrac'||x=='c_carapace')g.md.nob=1;
+ if(x=='g_guerriers')g.md.charge=1;
+ if(x=='g_herauts'||x=='c_ambre')g.brume=Math.max(0,g.brume-(x=='c_ambre'?2:1));
+ if(x=='g_marins')g.hands.forEach((_,i)=>draw(i,2));
+ if(x=='g_artisans')g.md.forge=1;
+ if(x=='g_betes')g.md.betes=1;
+ if(x=='g_strateges'){g.peek=g.ad[g.ad.length-1]}
+ if(x=='p_celestes')g.md.cel=1;
+ if(x=='c_marteaux')g.md.marteaux=1;
+ if(x=='c_dragon'||x=='c_lave')g.md.auto=1;
+ g.log.push('Pouvoir utilisé : '+(x.startsWith('g_')?GUI.find(q=>'g_'+q.id==x).n:{d_enrac:'Enracinement',p_celestes:'Célestes',c_marteaux:'Deux marteaux',c_ambre:'Cœur d\'ambre',c_dragon:'Souffle du Dragon',c_carapace:'Carapace',c_lave:'Souffle de lave'}[x])+'.');
+ render()},
+resolve:()=>{const g=S.g;const win=g.md.auto||total()>=force().f;
+ if(win){if(g.sort)g.sil=1;advance(1+(g.md.oeuf?1:0)+(g.md.cel?1:0));if(checkEnd()){render();return}endRound()}
+ else{const all=!g.tab.length;if(!g.md.nob)g.brume++;else g.log.push('La Brume ne bouge pas.');
+  g.pontNext=0;if(checkEnd()){render();return}
+  if(!all&&g.hands[g.men].length){g.disc.push(...g.tab.map(t=>t.k));g.tab=[];g.ph='ruse';render();return}
+  endRound()}
+ render()},
+accuse:x=>{const g=S.g,m=MI[g.mi];if(x==m.ok){g.ph='won';g.log.push(`C'était ${CR[x].n} !`)}else{g.wrong.push(x);g.brume++;g.log.push(`Ce n'est pas ${CR[x].n}. La Brume avance.`);checkEnd()}render()},
+reward:()=>{const g=S.g;if(g.mi<S.mi){S.scr='carnet';render();return}
+ const l=g.mi+1;S.hatch2={l,pick:'',taps:0};S.scr='egg';render()},
+pickEgg:x=>{S.hatch2.pick=x;render()},
+eggTap:()=>{const h=S.hatch2;h.taps++;if(h.taps>=3){if(!S.men.includes(h.pick))S.men.push(h.pick);S.mi++;if(h.l==7&&!S.dons.includes('enrac'))S.dons.push('enrac')}render();const e=$('#bigegg');if(e)e.classList.add('wob')},
+eggDone:()=>{S.hatch2=null;S.scr=S.mi>=7&&!S.seenEnd?'end':'carnet';S.seenEnd=S.seenEnd||S.mi>=7;render()},
+reset:()=>{const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="panel"><h3>Recommencer la campagne ?</h3><p>La Ménagerie, les missions réussies et la partie en cours seront effacées. Les figurines scannées restent.</p><div class="row"><button id="yes">Oui, recommencer</button><button class="alt" id="no">Non</button></div></div>`;document.body.append(d);d.querySelector('#no').onclick=()=>d.remove();d.querySelector('#yes').onclick=()=>{d.remove();S=fresh();mesFigurines();render();scrollTo(0,0)}}
+};
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.x)});
+G.addEventListener('input',e=>{if(e.target.id&&e.target.id[0]=='p')keepNames();save()});
+
+/* ---------- Écran : œuf gagné ---------- */
+function eggScr(){
+ const h=S.hatch2,l=h.l;
+ if(!h.pick){const cand=C.filter(c=>c.l==l&&!c.fig);
+  G.innerHTML=`<div class="panel" style="text-align:center"><h2>Un œuf ${LV[l].toLowerCase()} de la Pierre !</h2>${egg(l,0,160)}<p class="msg">Choisissez ensemble quelle créature va en sortir.</p>
+  <div class="cards" style="text-align:left;margin-top:12px">${cand.map(c=>creCard(c.id,false,'pickEgg')).join('')}</div></div>`;return}
+ if(h.taps<3){G.innerHTML=`<div class="panel" style="text-align:center"><h2>Tapez trois fois sur l'œuf</h2><button class="alt" style="padding:10px" data-a="eggTap" aria-label="Taper sur l'œuf"><div id="bigegg">${egg(l,h.taps,220)}</div></button><p class="msg">${['○ ○ ○','● ○ ○  Il a bougé !','● ● ○  Ça craque…'][h.taps]}</p></div>`;return}
+ const c=CR[h.pick];
+ G.innerHTML=`<div class="panel pop" style="text-align:center;max-width:620px;margin:0 auto"><h2>${esc(c.n)} rejoint la Ménagerie !</h2><p class="muted">Pour la prochaine mission, il peut devenir le compagnon du héros.</p><div style="max-width:260px;margin:12px auto">${creCard(h.pick)}</div>${l==7?'<p class="msg">Et le Don d\'Enracinement est à vous !</p>':''}<button class="gold" data-a="eggDone">Continuer</button></div>`;
+}
+function end(){
+ G.innerHTML=`<div class="panel pop" style="text-align:center;max-width:760px;margin:0 auto">
+ <img src="img/dragon-terre.webp" alt="Ambrécaille, le Dragon des canyons" style="width:min(280px,70vw);border-radius:16px;margin-bottom:10px">
+ <h2>Le Monde de la Pierre est apaisé !</h2><p class="msg">Ambrécaille, le Dragon des canyons, a rejoint la Ménagerie, et le héros sait maintenant s'enraciner.</p>
+ <p class="muted">Dans le livret, la 1re année continue au Monde de la Jungle, contre Dame Ronce.</p><button class="alt" data-a="toCarnet">Revoir le carnet</button></div>`;
+}
+
+/* ---------- Figurines scannées ---------- */
+const eclos=()=>C.filter(c=>c.l==1).every(c=>S.men.includes(c.id));
+const COLL='aethervolt-collection';/* même clé que la page des cartes : numéros déjà scannés */
+const lireColl=()=>{try{const a=JSON.parse(localStorage.getItem(COLL));return Array.isArray(a)?a:[]}catch(e){return[]}};
+const mesFigurines=()=>lireColl().forEach(n=>{const id=FIGURINES[n];if(id&&CR[id].l>1&&!S.men.includes(id))S.men.push(id)});
+function scan(){
+ const m=/^#figurine-(\d+)$/.exec(location.hash),n=m&&+m[1],id=n&&FIGURINES[n];if(!id)return;
+ history.replaceState(null,'',location.pathname+location.search);
+ const a=lireColl();if(!a.includes(n)){a.push(n);try{localStorage.setItem(COLL,JSON.stringify(a))}catch(e){}}
+ const deja=S.men.includes(id);if(!deja)S.men.push(id);S.hatch=S.hatch||{};if(CR[id].l==1)S.hatch[id]=3;
+ const enJeu=S.g&&S.scr=='game';if(!enJeu)S.hero.cid=id;render();
+ const d=document.createElement('div');d.className='modal';
+ d.innerHTML=`<div class="panel" style="text-align:center"><h2>${esc(CR[id].n)} ${deja?'t\'attend !':'rejoint ta Ménagerie !'}</h2>${window.CARTES_SIMPLES?.[n]?`<div style="display:flex;justify-content:center;margin:12px 0">${CARTES_SIMPLES[n].replace('style="','style="--u:3.7px;')}</div>`:`<div style="max-width:200px;margin:12px auto;text-align:left">${creCard(id)}</div>`}<p>${enJeu?'Il pourra t\'accompagner à la prochaine mission.':eclos()?'Un nouveau compagnon pour ta prochaine mission.':'Fais d\'abord éclore les œufs de l\'école, puis pars en mission ensemble.'}</p><button class="gold">${enJeu?'Continuer la partie':'Jouer'}</button></div>`;
+ document.body.append(d);d.querySelector('.gold').onclick=()=>{d.remove();if(!enJeu&&eclos()&&S.scr!='egg'){S.scr='hero';render()}};
+}
+addEventListener('hashchange',scan);
+
+function start(data){
+ let st=data&&data.scr?data:null;
+ if(!st){try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+ S=st&&st.scr?st:fresh();
+ if(S.g)S.g.hands.flat().concat(S.g.pile,S.g.disc).forEach(k=>{if(k&&k.u>=uid)uid=k.u+1});
+ mesFigurines();render();scan();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+}
+</script>
+</body>
+</html>
